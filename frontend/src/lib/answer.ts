@@ -1,0 +1,59 @@
+// Display helpers for answers. They never change the saved raw answer.
+
+export type Passage = { pid: string; rank: number; heading: string | null; text: string; cited?: boolean };
+export type MissingStatus = 'nothing' | 'stated' | 'omitted' | null;
+
+const CITATION = /\[(P\d+(?:\s*[,;]\s*P\d+)*)\]|【(P\d+(?:\s*[,;]\s*P\d+)*)】/g;
+
+/** Paragraph IDs cited in an answer, in order of first use; both [P74] and 【P74】 count. */
+export function citationIds(answer: string): string[] {
+  const ids: string[] = [];
+  for (const m of answer.matchAll(CITATION)) {
+    for (const id of (m[1] ?? m[2]).split(/\s*[,;]\s*/)) if (!ids.includes(id)) ids.push(id);
+  }
+  return ids;
+}
+
+/** Cited IDs that were not among the supplied passages. */
+export function unknownCitations(answer: string, supplied: Passage[]): string[] {
+  return citationIds(answer).filter((id) => !supplied.some((p) => p.pid === id));
+}
+
+/** Cited passages first, then the others, each group in retrieval rank order. */
+export function orderedPassages(answer: string, supplied: Passage[]): Passage[] {
+  const cited = citationIds(answer);
+  return [...supplied].sort((a, b) => Number(cited.includes(b.pid)) - Number(cited.includes(a.pid)) || a.rank - b.rank);
+}
+
+/** Split an answer into text and citation parts for rendering. */
+export type AnswerPart = { kind: 'text'; text: string } | { kind: 'cite'; ids: string[]; raw: string };
+export function answerParts(answer: string): AnswerPart[] {
+  const parts: AnswerPart[] = [];
+  let last = 0;
+  for (const m of answer.matchAll(CITATION)) {
+    if (m.index! > last) parts.push({ kind: 'text', text: answer.slice(last, m.index) });
+    parts.push({ kind: 'cite', ids: (m[1] ?? m[2]).split(/\s*[,;]\s*/), raw: m[0] });
+    last = m.index! + m[0].length;
+  }
+  if (last < answer.length) parts.push({ kind: 'text', text: answer.slice(last) });
+  return parts;
+}
+
+/** Make simple LaTeX notation readable, for display only: \([-0.1,\,0.1]\) -> [-0.1, 0.1]. */
+export function readableMath(text: string): string {
+  return text
+    .replace(/\\\(|\\\)|\\\[|\\\]/g, '')
+    .replace(/\\[,;:! ]/g, ' ')
+    .replace(/\\(min|max|log|exp|sum)\b/g, '$1')
+    .replace(/\\times/g, '×').replace(/\\leq?\b/g, '≤').replace(/\\geq?\b/g, '≥').replace(/\\approx/g, '≈')
+    .replace(/\\pm/g, '±').replace(/\\cdot/g, '·').replace(/\\%/g, '%')
+    .replace(/_\{([^{}]*)\}/g, '_$1').replace(/\^\{([^{}]*)\}/g, '^$1')
+    .replace(/ {2,}/g, ' ');
+}
+
+/** What the "What's missing" display shows for each state. */
+export function missingDisplay(status: MissingStatus, text: string | null): { show: boolean; title: string; body: string } {
+  if (status === 'stated') return { show: true, title: 'What the retrieved passages don’t contain', body: text ?? '' };
+  if (status === 'omitted') return { show: true, title: 'Missing information not stated', body: 'The answer did not say whether anything is missing. Check the passages yourself.' };
+  return { show: false, title: '', body: '' };
+}

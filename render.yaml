@@ -1,0 +1,19 @@
+# One free Render web service: FastAPI serves the API and the built React interface
+# (Node is available in Render's Python build environment; version from frontend/package.json).
+# Free plan only: no paid instance types, disks or databases.
+services:
+  - type: web
+    name: paperlens
+    runtime: python
+    plan: free
+    autoDeploy: false
+    buildCommand: pip install -r backend/requirements.txt && python scripts/fetch_peerqa.py && cd frontend && npm ci && npm run build
+    startCommand: cd backend && uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.0          # same Python version as my evaluation runs
+      - key: GROQ_API_KEY
+        sync: false            # entered in Render's dashboard, never in the repository
+      - key: PAPERLENS_ACCESS_CODE
+        sync: false            # given to my testers

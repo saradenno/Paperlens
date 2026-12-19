@@ -1,0 +1,12 @@
+# Secrets
+.env
+*.env
+
+# PeerQA text is not copied into the repository (CC BY-NC-SA 4.0): built locally
+backend/data/
+
+# Build output and dependencies
+frontend/node_modules/
+frontend/dist/
+__pycache__/
+*.pyc
