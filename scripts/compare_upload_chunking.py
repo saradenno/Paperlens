@@ -36,6 +36,7 @@ import rag_core  # noqa: E402  (unchanged v1 code)
 import upload as upload_b  # noqa: E402
 
 BASELINE_TAG = "upload-extraction-baseline"
+BASELINE_COMMIT = "f59f5af"  # the same version A, for clones without the local tag
 
 PAPERS = {
     "gong": {"file": "s41598-025-27067-w.pdf",
@@ -132,8 +133,12 @@ def support_options(src, paras, threshold=0.8):
 
 
 def load_version_a():
-    code = subprocess.run(["git", "-C", str(APP), "show", f"{BASELINE_TAG}:backend/upload.py"],
-                          check=True, capture_output=True, text=True).stdout
+    run = lambda ref: subprocess.run(["git", "-C", str(APP), "show", f"{ref}:backend/upload.py"],
+                                     capture_output=True, text=True)
+    res = run(BASELINE_TAG)
+    code = (res if res.returncode == 0 else run(BASELINE_COMMIT)).stdout
+    if not code:
+        raise SystemExit("Version A not found (git tag upload-extraction-baseline or commit f59f5af).")
     path = Path("/tmp") / "upload_version_a.py"
     path.write_text(code)
     spec = importlib.util.spec_from_file_location("upload_version_a", path)
