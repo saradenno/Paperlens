@@ -104,5 +104,5 @@ ok('event log: one line per 429 with the limit and remaining counts',
 ok('event log: give-up and daily actions recorded', {'retry', 'gave_up', 'gave_up_daily'} <= {e['action'] for e in rl})
 print(f"\n{sum(r for _, r in results)}/{len(results)} checks passed")
 out_file = APP / 'checks' / f"queue_and_limits_{datetime.now().strftime('%Y%m%d-%H%M%S')}.json"
-out_file.write_text(json.dumps({'app': 'app v1.2', 'checks': [{'check': n, 'passed': r} for n, r in results]}, indent=1))
+out_file.write_text(json.dumps({'app': requests.get(f'{BASE}/api/info').json()['app'], 'checks': [{'check': n, 'passed': r} for n, r in results]}, indent=1))
 print('Report:', out_file.relative_to(APP))

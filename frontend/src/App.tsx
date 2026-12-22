@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { AlertTriangle, ArrowUp, ArrowUpRight, BookOpen, Check, ChevronDown, ChevronRight, CircleHelp, Clock3, Columns2, Copy, Download, FileText, FlaskConical, History, Info, KeyRound, Leaf, Loader2, MessageSquare, Plus, Settings2, ShieldCheck, Sparkles, ThumbsDown, ThumbsUp } from 'lucide-react';
+import { AlertTriangle, ArrowUp, ArrowUpRight, BookOpen, Check, ChevronDown, ChevronRight, CircleHelp, Clock3, Columns2, Copy, Download, FileText, FlaskConical, FolderOpen, History, Info, KeyRound, Leaf, Library, Loader2, MessageSquare, Plus, Settings2, ShieldCheck, Sparkles, ThumbsDown, ThumbsUp, X } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { answerParts, citationIds, collapsedByDefault, missingDisplay, orderedPassages, passagesToggleLabel, readableMath, unknownCitations, waitingText, type Passage } from '@/lib/answer';
 import { api, ApiError, type Info as AppInfo, type Paper, type JobStatus, type RunRecord } from '@/lib/api';
 import { exportStore, loadStore, saveStore, type Entry, type Store } from '@/lib/records';
+import { ALL, MAX_NAME, addPaper, createSpace, entriesIn, papersIn, removePaper, spaceName } from '@/lib/spaces';
 
 const CATEGORIES: [string, string][] = [
   ['wrong', 'Wrong'], ['not_supported', 'Not supported by the passages'],
@@ -43,6 +44,13 @@ export default function App() {
   const [panelOpen, setPanelOpen] = useState<Record<string, boolean>>({});
   // Place in the shared queue or Groq wait for the question being answered.
   const [waiting, setWaiting] = useState<JobStatus | null>(null);
+  // Subject spaces: the space being asked in ('' = All PeerQA papers), and the library view in the dialog
+  // (null = all spaces, '' = All PeerQA papers, an id = that space).
+  const [spaceId, setSpaceId] = useState(ALL);
+  const [libraryId, setLibraryId] = useState<string | null>(null);
+  const [spaceForm, setSpaceForm] = useState({ name: '', description: '' });
+  const [paperToAdd, setPaperToAdd] = useState('');
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const composer = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => { saveStore(store); }, [store]);
@@ -70,11 +78,18 @@ export default function App() {
     }).finally(() => setBusy(''));
   }, [code, waking]);
 
-  const paper = papers.find((p) => p.paper_id === paperId);
-  const paperEntries = store.entries.filter((e) => e.paper_id === paperId);
+  const space = store.spaces.find((x) => x.id === spaceId);
+  const spacePapers = papersIn(spaceId, store.spaces, papers);
+  // A space can only ask about its own papers; keep the selected paper inside the space.
+  useEffect(() => {
+    if (!papers.length) return;
+    if (!spacePapers.some((p) => p.paper_id === paperId)) { setPaperId(spacePapers[0]?.paper_id ?? ''); setCurrentId(''); }
+  }, [spaceId, spacePapers.map((p) => p.paper_id).join(','), papers.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  const paper = spacePapers.find((p) => p.paper_id === paperId);
+  const paperEntries = entriesIn(store.entries, spaceId, paperId);
   // The chat and the retrieved-passages section always show the same entry. After "New question"
   // no entry is shown, so no earlier passages remain on screen.
-  const entry = currentId === '__new__' ? undefined : (store.entries.find((e) => e.id === currentId && e.paper_id === paperId) ?? paperEntries[0]);
+  const entry = currentId === '__new__' ? undefined : (paperEntries.find((e) => e.id === currentId) ?? paperEntries[0]);
   const rag = entry?.rag;
   const retrieved: Passage[] = rag?.retrieved ?? [];
   const answerText = rag?.answer_text ?? '';
@@ -93,11 +108,12 @@ export default function App() {
 
   async function ask(question: string) {
     const q = question.trim();
-    if (!q || busy || !paperId) return;
+    if (!q || busy || !paper) return;
+    const askedIn = spaceId, askedAbout = paper.paper_id;
     setBusy('rag'); setError(''); setNotice(''); setCompare(false); setCopied(false); setSelectedPassage('');
     try {
-      const record = await api.ask(code, paperId, q, 'rag', setWaiting);
-      const e: Entry = { id: record.run_id, paper_id: paperId, question: q, rag: record };
+      const record = await api.ask(code, askedAbout, q, 'rag', setWaiting);
+      const e: Entry = { id: record.run_id, paper_id: askedAbout, ...(askedIn ? { space_id: askedIn } : {}), question: q, rag: record };
       setStore((s) => ({ ...s, entries: [e, ...s.entries] }));
       setCurrentId(e.id); setInput('');
     } catch (err) {
@@ -126,6 +142,30 @@ export default function App() {
       setNotice(`${rating === 'helpful' ? 'Helpful' : 'Problem'} feedback saved for ${run.run_id} (${run.mode === 'rag' ? 'RAG' : 'baseline'}).`);
     } catch (err) { setError((err as Error).message); }
     setModal(''); setComment(''); setCategory('');
+  }
+
+  function openSpace(id: string) {
+    setSpaceId(id); setCurrentId(''); setCompare(false); setNotice(''); setError(''); setModal(''); setConfirmDelete(false);
+  }
+
+  function openLibrary(id: string | null) {
+    setLibraryId(id); setPaperToAdd(''); setConfirmDelete(false); setModal('papers');
+  }
+
+  function submitSpace() {
+    const name = spaceForm.name.trim();
+    if (!name) return;
+    const created = createSpace(name, spaceForm.description);
+    setStore((st) => ({ ...st, spaces: [...st.spaces, created] }));
+    setSpaceForm({ name: '', description: '' });
+    openLibrary(created.id);
+  }
+
+  function deleteSpace(id: string) {
+    // The space goes; its questions stay in the records (shown as "Deleted space"), so nothing is lost before export.
+    setStore((st) => ({ ...st, spaces: st.spaces.filter((x) => x.id !== id) }));
+    if (spaceId === id) openSpace(ALL);
+    setLibraryId(null); setConfirmDelete(false);
   }
 
   function jump(id: string) {
@@ -176,10 +216,16 @@ export default function App() {
       <button className="new-chat" onClick={() => { setCurrentId('__new__'); setCompare(false); setInput(''); composer.current?.focus(); }}><Plus size={17}/>New question</button>
       <nav aria-label="Workspace">
         <button className="nav-item active" onClick={() => setModal('')}><MessageSquare size={18}/>Ask about a paper<span className="active-dot"/></button>
-        <button className="nav-item" onClick={() => setModal('papers')}><BookOpen size={18}/>Paper library<span className="nav-count">{papers.length}</span></button>
+        <button className="nav-item" onClick={() => openLibrary(null)}><BookOpen size={18}/>Paper library<span className="nav-count">{papers.length}</span></button>
         <button className="nav-item" onClick={() => setModal('history')}><History size={18}/>Recent runs</button>
       </nav>
       <div className="sidebar-divider"/>
+      <div className="workspace-label">YOUR SUBJECT SPACES</div>
+      <div className="sidebar-spaces">
+        <button className={`conversation ${spaceId === ALL ? 'space-active' : ''}`} onClick={() => openSpace(ALL)}><Library size={14}/><span>All PeerQA papers</span></button>
+        {store.spaces.map((x) => <button key={x.id} className={`conversation ${x.id === spaceId ? 'space-active' : ''}`} onClick={() => openSpace(x.id)}><FolderOpen size={14}/><span>{x.name}</span></button>)}
+        <button className="conversation" onClick={() => setModal('create-space')}><Plus size={14}/><span>Create a space</span></button>
+      </div>
       <div className="workspace-label">QUESTIONS ABOUT THIS PAPER</div>
       {paperEntries.length === 0 && <p className="sidebar-empty">No questions yet.</p>}
       {paperEntries.slice(0, 6).map((e) => <button key={e.id} className={`conversation ${e.id === entry?.id ? 'current' : ''}`} onClick={() => { setCurrentId(e.id); setCompare(false); }}><MessageSquare size={14}/><span>{e.question}</span></button>)}
@@ -187,18 +233,20 @@ export default function App() {
       <div className="sidebar-bottom">
         <div className="little-note"><div className="note-icon"><Leaf size={18}/></div><strong>Check the passages.</strong><p>An answer with citations still<br/>needs a reader who checks them.</p></div>
         <button className="nav-item" onClick={() => setModal('guide')}><CircleHelp size={17}/>How PaperLens works<ArrowUpRight size={13}/></button>
-        <div className="profile"><div className="avatar">P</div><div><strong>Research prototype</strong><span>pipeline {info?.pipeline ?? 'v1'} · {info?.app ?? 'app v1.2'}</span></div><button aria-label="Open settings and records" onClick={() => setModal('settings')}><Settings2 size={17}/></button></div>
+        <div className="profile"><div className="avatar">P</div><div><strong>Research prototype</strong><span>pipeline {info?.pipeline ?? 'v1'} · {info?.app ?? 'app v1.3'}</span></div><button aria-label="Open settings and records" onClick={() => setModal('settings')}><Settings2 size={17}/></button></div>
       </div>
     </aside>
     <div className="workspace">
-      <header className="topbar"><div><span className="breadcrumb">Workspace</span><ChevronRight size={13}/><span>Ask about a paper</span></div><span className="demo-pill"><FlaskConical size={12}/>Research prototype{info && !info.verified ? ' · pipeline not verified' : ''}</span></header>
+      <header className="topbar"><div><span className="breadcrumb">Workspace</span><ChevronRight size={13}/><span>{spaceName(spaceId, store.spaces)}</span></div><span className="demo-pill"><FlaskConical size={12}/>Research prototype{info && !info.verified ? ' · pipeline not verified' : ''}</span></header>
       <main className="main-area">
         <section className="intro"><div className="eyebrow"><span/>YOUR RESEARCH, A LITTLE CLEARER</div><h1>Big questions. <span>Checkable answers.</span></h1><p>Ask about a paper, follow the evidence, and make up your own mind.</p></section>
+        <div className="space-context" data-testid="space-context"><span>{spaceId === ALL ? <Library size={16}/> : <FolderOpen size={16}/>}{spaceName(spaceId, store.spaces)}<span className="space-scope">{spaceId === ALL ? 'The 23 selected PeerQA papers' : 'Questions stay in this space · one paper per question'}</span></span><button onClick={() => openLibrary(spaceId)}>{spaceId === ALL ? 'View paper library' : 'View space library'}<ArrowUpRight size={14}/></button></div>
         <div className="research-grid">
           <div className="chat-column">
+            {space && spacePapers.length === 0 ? <div className="space-empty"><FolderOpen size={32}/><h2>What will you explore here?</h2><p>Add papers to {space.name}, then ask about one of them. The questions you ask here stay in this space.</p><button className="subtle-button" onClick={() => openLibrary(space.id)}>Add your first paper<Plus size={14}/></button></div> : <>
             <div className="paper-selector"><div className="paper-symbol"><FileText size={20}/></div><div className="paper-select-content"><label id="paper-label">YOU’RE EXPLORING</label>
-              <Select value={paperId} onValueChange={(v) => { setPaperId(v); setCurrentId(''); setCompare(false); setNotice(''); }}><SelectTrigger aria-labelledby="paper-label" className="paper-trigger"><SelectValue placeholder={busy === 'papers' ? 'Loading papers…' : 'Choose a paper'}/></SelectTrigger><SelectContent>{papers.map((p) => <SelectItem key={p.paper_id} value={p.paper_id}>{p.title}</SelectItem>)}</SelectContent></Select>
-              <div className="paper-meta">PeerQA paper{paper && <><span>•</span>{paper.n_paragraphs} paragraphs</>}{paper?.article_only && <><span>•</span>Article passages only</>}</div></div></div>
+              <Select value={paperId} onValueChange={(v) => { setPaperId(v); setCurrentId(''); setCompare(false); setNotice(''); }}><SelectTrigger aria-labelledby="paper-label" className="paper-trigger"><SelectValue placeholder={busy === 'papers' ? 'Loading papers…' : 'Choose a paper'}/></SelectTrigger><SelectContent>{spacePapers.map((p) => <SelectItem key={p.paper_id} value={p.paper_id}>{p.title}</SelectItem>)}</SelectContent></Select>
+              <div className="paper-meta">PeerQA paper{paper && <><span>•</span>{paper.n_paragraphs} paragraphs</>}{space && <><span>•</span>{spacePapers.length} in this space</>}{paper?.article_only && <><span>•</span>Article passages only</>}</div></div></div>
 
             {entry && currentId !== '__new__' ? <>
               <div className="question-block"><div className="message-label"><span className="you-avatar">Y</span><strong>You</strong><span>{entry.id}</span></div><h2>{entry.question}</h2></div>
@@ -228,6 +276,7 @@ export default function App() {
               <div><span><FileText size={13}/>Current paper<span>·</span>{info?.k ?? 10} retrieved passages</span><button aria-label="Send question" disabled={!input.trim() || Boolean(busy) || !paperId} type="submit"><ArrowUp size={19}/></button></div>
             </form>
             <p className="composer-note"><Info size={11}/>Your question, the paper’s title and the retrieved paragraphs are sent to Groq. Always check the retrieved passages. <button className="inline-link" onClick={() => setModal('privacy')}>What is sent where</button></p>
+            </>}
           </div>
           <aside className="evidence-panel" aria-label="Retrieved passages"><div className="evidence-heading"><div><BookOpen size={18}/><h2>Retrieved passages</h2></div><span>{retrieved.length} passages</span></div>
             <p className="evidence-description">Passages retrieved for this question. Retrieval does not guarantee that they support the answer.</p>
@@ -251,25 +300,64 @@ export default function App() {
       <footer className="page-footer"><span>PaperLens research prototype · PeerQA papers (CC BY-NC-SA 4.0)</span><span>pipeline {info?.pipeline ?? 'v1'}<span className="footer-dot"/></span></footer>
     </div>
 
-    <Dialog open={Boolean(modal)} onOpenChange={(open) => { if (!open) setModal(''); }}><DialogContent className="demo-dialog"><DialogHeader>
-      <DialogTitle>{({ feedback: 'Help improve this answer', papers: 'Paper library', history: 'Recent runs', guide: 'A question, an answer and its passages', settings: 'Settings and records', run: `Run ${rag?.run_id ?? ''}`, raw: 'Unchanged raw answer', privacy: 'What is sent where' } as Record<string, string>)[modal] ?? 'PaperLens'}</DialogTitle>
-      <DialogDescription>{modal === 'feedback' && feedbackRun ? `Feedback for ${feedbackRun.run_id} · ${feedbackRun.mode === 'rag' ? 'RAG' : 'baseline'}.` : 'PaperLens research prototype'}</DialogDescription></DialogHeader>
+    <Dialog open={Boolean(modal)} onOpenChange={(open) => { if (!open) setModal(''); }}><DialogContent className={`demo-dialog ${modal === 'papers' ? 'spaces-dialog' : ''}`}><DialogHeader>
+      <DialogTitle>{({ feedback: 'Help improve this answer', papers: libraryId === null ? 'Your paper library' : spaceName(libraryId, store.spaces), 'create-space': 'A new space for your curiosity', history: 'Recent runs', guide: 'A question, an answer and its passages', settings: 'Settings and records', run: `Run ${rag?.run_id ?? ''}`, raw: 'Unchanged raw answer', privacy: 'What is sent where' } as Record<string, string>)[modal] ?? 'PaperLens'}</DialogTitle>
+      <DialogDescription>{modal === 'feedback' && feedbackRun ? `Feedback for ${feedbackRun.run_id} · ${feedbackRun.mode === 'rag' ? 'RAG' : 'baseline'}.` : modal === 'papers' ? 'Subject spaces · keep the papers for one subject and their questions together' : modal === 'create-space' ? 'Spaces are kept in this browser with your records.' : 'PaperLens research prototype'}</DialogDescription></DialogHeader>
       {modal === 'feedback' && feedbackRun && <form onSubmit={(e) => { e.preventDefault(); sendFeedback(feedbackRun, 'problem', category, comment); }}>
         <label className="field-label">What went wrong? <span>(optional)</span></label>
         <Select value={category} onValueChange={setCategory}><SelectTrigger aria-label="Problem category"><SelectValue placeholder="Choose a category"/></SelectTrigger><SelectContent>{CATEGORIES.map(([v, l]) => <SelectItem key={v} value={v}>{l}</SelectItem>)}</SelectContent></Select>
         <label className="field-label" htmlFor="feedback-comment">Anything else? <span>(optional)</span></label>
         <textarea id="feedback-comment" className="dialog-textarea" maxLength={2000} placeholder="Tell us a little more…" value={comment} onChange={(e) => setComment(e.target.value)}/>
         <button className="primary-button" type="submit">Submit feedback<ArrowUpRight size={15}/></button></form>}
-      {modal === 'papers' && <div className="dialog-list">{papers.map((p) => <button key={p.paper_id} onClick={() => { setPaperId(p.paper_id); setCurrentId(''); setCompare(false); setModal(''); }}><FileText size={16}/><span>{p.title}{p.article_only ? ' (article passages only)' : ''}</span><ChevronRight size={15}/></button>)}</div>}
-      {modal === 'history' && <div className="dialog-list">{store.entries.length === 0 && <p className="dialog-empty">No runs yet.</p>}{store.entries.map((e) => <button key={e.id} onClick={() => { setPaperId(e.paper_id); setCurrentId(e.id); setCompare(false); setModal(''); }}><MessageSquare size={16}/><span>{e.id} · {e.question}</span><ChevronRight size={15}/></button>)}</div>}
+      {modal === 'create-space' && <form onSubmit={(e) => { e.preventDefault(); submitSpace(); }}>
+        <label className="field-label" htmlFor="space-name">Space name</label>
+        <input id="space-name" className="space-input" placeholder="e.g. Readability research" maxLength={MAX_NAME} value={spaceForm.name} onChange={(e) => setSpaceForm((f) => ({ ...f, name: e.target.value }))} required/>
+        <label className="field-label" htmlFor="space-description">What are you exploring? <span>(optional)</span></label>
+        <textarea id="space-description" className="dialog-textarea" maxLength={300} placeholder="Give this collection a little direction…" value={spaceForm.description} onChange={(e) => setSpaceForm((f) => ({ ...f, description: e.target.value }))}/>
+        <button className="primary-button" disabled={!spaceForm.name.trim()} type="submit">Create space<Plus size={15}/></button></form>}
+      {modal === 'papers' && <div className="spaces-library">
+        {libraryId === null ? <>
+          <div className="library-intro"><div><h3>A little home for every big idea.</h3><p>Collect papers by subject. Open a space to see its papers and ask about them there.</p></div><button className="primary-button" onClick={() => setModal('create-space')}><Plus size={16}/>Create space</button></div>
+          <div className="space-card-grid">
+            <button className="subject-card subject-tone-0" onClick={() => setLibraryId(ALL)} aria-label="Open All PeerQA papers library"><div className="subject-icon"><Library size={25}/></div><h3>All PeerQA papers</h3><p>The papers selected from the PeerQA dataset for this prototype’s evaluation.</p><div className="subject-card-footer"><span><FileText size={13}/>{papers.length} papers</span><ArrowUpRight size={16}/></div></button>
+            {store.spaces.map((x, i) => <button key={x.id} className={`subject-card subject-tone-${(i + 1) % 3}`} onClick={() => { setLibraryId(x.id); setPaperToAdd(''); setConfirmDelete(false); }} aria-label={`Open ${x.name} library`}><div className="subject-icon"><FolderOpen size={25}/></div><h3>{x.name}</h3><p>{x.description || 'Your own collection of papers and questions.'}</p><div className="subject-card-footer"><span><FileText size={13}/>{x.paper_ids.length} {x.paper_ids.length === 1 ? 'paper' : 'papers'}</span><ArrowUpRight size={16}/></div></button>)}
+            <button className="subject-card create-subject" onClick={() => setModal('create-space')}><Plus size={25}/><h3>Make room for a new idea</h3><p>Create a subject space of your own.</p></button>
+          </div></> : libraryId === ALL ? <>
+          <button className="subtle-button" onClick={() => setLibraryId(null)}><ChevronRight className="back-arrow" size={14}/>All spaces</button>
+          <div className="library-intro"><div><h3>All PeerQA papers</h3><p>{papers.length} papers selected from PeerQA (CC BY-NC-SA 4.0). Choose one to ask about.</p></div><button className="primary-button" onClick={() => openSpace(ALL)}>Ask here<MessageSquare size={15}/></button></div>
+          <div className="dialog-list">{papers.map((p) => <button key={p.paper_id} onClick={() => { openSpace(ALL); setPaperId(p.paper_id); }}><FileText size={16}/><span>{p.title}{p.article_only ? ' (article passages only)' : ''}</span><ChevronRight size={15}/></button>)}</div></> : (() => {
+          const lib = store.spaces.find((x) => x.id === libraryId);
+          if (!lib) return <p className="dialog-empty">This space no longer exists.</p>;
+          const inLib = papersIn(lib.id, store.spaces, papers);
+          const addable = papers.filter((p) => !lib.paper_ids.includes(p.paper_id));
+          const questions = store.entries.filter((e) => e.space_id === lib.id).length;
+          return <>
+            <button className="subtle-button" onClick={() => setLibraryId(null)}><ChevronRight className="back-arrow" size={14}/>All spaces</button>
+            <div className="library-intro"><div><h3>{lib.description || 'Your own collection of papers and questions.'}</h3><p>{inLib.length} {inLib.length === 1 ? 'paper' : 'papers'} · {questions} {questions === 1 ? 'question' : 'questions'} asked in this space</p></div><button className="primary-button" onClick={() => openSpace(lib.id)}>Ask in this space<MessageSquare size={15}/></button></div>
+            <div className="space-library-layout"><section>
+              <h3 className="space-section-heading">Papers in this space</h3>
+              {inLib.length ? inLib.map((p) => <div className="space-paper-row" key={p.paper_id}><FileText size={21}/><div><strong>{p.title}</strong><small>PeerQA paper · {p.n_paragraphs} paragraphs</small></div><button className="row-remove" aria-label={`Remove ${p.title} from ${lib.name}`} onClick={() => setStore((st) => ({ ...st, spaces: removePaper(st.spaces, lib.id, p.paper_id) }))}><X size={14}/></button></div>)
+                : <div className="library-empty"><BookOpen size={30}/><h3>A fresh shelf, just for you.</h3><p>Add papers from the PeerQA library below.</p></div>}
+              {addable.length > 0 && <form className="add-paper-form" onSubmit={(e) => { e.preventDefault(); if (!paperToAdd) return; setStore((st) => ({ ...st, spaces: addPaper(st.spaces, lib.id, paperToAdd) })); setPaperToAdd(''); }}>
+                <label className="field-label" id="add-paper-label">Add a PeerQA paper</label>
+                <div><Select value={paperToAdd} onValueChange={setPaperToAdd}><SelectTrigger aria-labelledby="add-paper-label" className="space-input"><SelectValue placeholder="Choose a paper"/></SelectTrigger><SelectContent>{addable.map((p) => <SelectItem key={p.paper_id} value={p.paper_id}>{p.title}</SelectItem>)}</SelectContent></Select>
+                <button className="primary-button" type="submit" disabled={!paperToAdd}>Add paper<Plus size={14}/></button></div>
+                <p>For now a space holds PeerQA papers. Uploading one scientific paper of your own is planned for a later version.</p></form>}
+              <div className="space-danger">{confirmDelete ? <><p>Delete “{lib.name}”? Its {questions} {questions === 1 ? 'question stays' : 'questions stay'} in your records and in the export.</p><div><button className="danger-button" onClick={() => deleteSpace(lib.id)}>Delete space</button><button className="subtle-button" onClick={() => setConfirmDelete(false)}>Keep it</button></div></> : <button className="subtle-button" onClick={() => setConfirmDelete(true)}>Delete this space</button>}</div>
+            </section>
+            <aside className="space-how"><Sparkles size={23}/><h3>One subject. Your papers.</h3><p>The papers and questions for one subject live together in this space.</p><div><span>01</span>Collect relevant papers</div><div><span>02</span>Ask about one paper at a time</div><div><span>03</span>Check the retrieved passages</div><p>Each answer still uses only the paper you chose; nothing comes from your other spaces.</p></aside></div>
+          </>;
+        })()}
+      </div>}
+      {modal === 'history' && <div className="dialog-list">{store.entries.length === 0 && <p className="dialog-empty">No runs yet.</p>}{store.entries.map((e) => { const gone = Boolean(e.space_id) && !store.spaces.some((x) => x.id === e.space_id); return <button key={e.id} disabled={gone} onClick={() => { setSpaceId(e.space_id ?? ALL); setPaperId(e.paper_id); setCurrentId(e.id); setCompare(false); setModal(''); }}><MessageSquare size={16}/><span>{e.id} · {e.question}<small className="run-space">{spaceName(e.space_id, store.spaces)}{gone ? ' · kept in your records and the export' : ''}</small></span><ChevronRight size={15}/></button>; })}</div>}
       {modal === 'guide' && <div className="guide-content"><h3>1. Choose a paper and ask a question</h3><p>PaperLens finds the 10 paragraphs of the paper that best match your question (BM25 retrieval) and asks a language model to answer only from them.</p><h3>2. Follow the citations</h3><p>Click a paragraph ID to highlight it. Cited paragraphs come first; the others keep their retrieval rank. A citation shows where to look; check whether the paragraph really supports the claim. A red ID was not among the retrieved paragraphs.</p><h3>3. Look at what is missing</h3><p>If the retrieved paragraphs do not contain part of the answer, PaperLens says so. That describes these paragraphs, not the whole paper. In that case the retrieved-passages section starts collapsed; open it to inspect all passages, or click a citation to jump to one.</p><h3>4. Compare and give feedback</h3><p>The no-passages answer comes from the same model with only the title and the question. Feedback is linked to each answer’s run ID. Each question is answered on its own; earlier questions are not sent.</p></div>}
       {modal === 'privacy' && <div className="guide-content"><p>{info?.notice}</p><p>The access code limits the app to invited testers, so the free model allowance is not used up by others.</p></div>}
-      {modal === 'settings' && <div className="settings-list"><div><span>Model</span><strong>{info?.model}</strong></div><div><span>Retrieved passages</span><strong>{info?.k}</strong></div><div><span>Version</span><strong>pipeline {info?.pipeline}, {info?.app}</strong></div><div><span>Pipeline files verified</span><strong>{info?.verified ? 'Yes' : 'No'}</strong></div><div><span>Records in this browser</span><strong>{store.entries.length} questions, {store.feedback.length} feedback</strong></div>
-        <button className="primary-button" onClick={() => exportStore(store, info?.app ?? 'app v1.2')}><Download size={15}/>Export records (JSON)</button>
+      {modal === 'settings' && <div className="settings-list"><div><span>Model</span><strong>{info?.model}</strong></div><div><span>Retrieved passages</span><strong>{info?.k}</strong></div><div><span>Version</span><strong>pipeline {info?.pipeline}, {info?.app}</strong></div><div><span>Pipeline files verified</span><strong>{info?.verified ? 'Yes' : 'No'}</strong></div><div><span>Records in this browser</span><strong>{store.entries.length} questions, {store.feedback.length} feedback, {store.spaces.length} spaces</strong></div>
+        <button className="primary-button" onClick={() => exportStore(store, info?.app ?? 'app v1.3')}><Download size={15}/>Export records (JSON)</button>
         <p>The researcher exports these records after each session; the server does not keep them.</p>
         <button className="subtle-button" onClick={() => { setCode(''); writeCode(''); setModal(''); }}>Sign out (forget the access code)</button></div>}
       {modal === 'run' && rag && <div className="settings-list"><div><span>Mode</span><strong>RAG{entry?.baseline ? ' + no-passages comparison' : ''}</strong></div><div><span>Version</span><strong>pipeline {rag.pipeline}, {rag.app}</strong></div><div><span>Finish</span><strong>{rag.finish_reason}</strong></div><div><span>Tokens (prompt / completion)</span><strong>{String(rag.usage?.prompt_tokens ?? '–')} / {String(rag.usage?.completion_tokens ?? '–')}</strong></div>
-        <h3>Question</h3><p>{rag.question}</p><h3>Retrieved IDs</h3><p className="mono">{rag.retrieved.map((p) => p.pid).join(', ')}</p><h3>Paper</h3><p>{rag.title}</p>
+        <h3>Question</h3><p>{rag.question}</p><h3>Retrieved IDs</h3><p className="mono">{rag.retrieved.map((p) => p.pid).join(', ')}</p><h3>Paper</h3><p>{rag.title}</p><h3>Space</h3><p>{spaceName(entry?.space_id, store.spaces)}</p>
         <button className="subtle-button" onClick={() => setModal('raw')}>View unchanged raw answer<ArrowUpRight size={13}/></button></div>}
       {modal === 'raw' && rag && <pre className="raw-answer">{rag.answer_raw}</pre>}
     </DialogContent></Dialog>
