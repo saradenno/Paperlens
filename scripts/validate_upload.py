@@ -24,6 +24,7 @@ from datetime import datetime
 from pathlib import Path
 
 APP = Path(__file__).resolve().parent.parent
+START_DIR = Path.cwd()  # relative paths given on the command line are read from here
 sys.path.insert(0, str(APP / "backend"))
 sys.path.insert(0, str(APP / "backend" / "pipeline"))
 sys.path.insert(0, str(APP / "scripts"))
@@ -44,7 +45,7 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
     assert upload.EXTRACTION_VERSION == SELECTED, "backend/upload.py is not the selected version"
-    folder = Path(args.pdf_folder)
+    folder = (START_DIR / Path(args.pdf_folder).expanduser()).resolve()
     out_dir = APP / "checks" / f"upload_validation_{datetime.now().strftime('%Y%m%d-%H%M%S')}"
     jobs = []
     cache = {}

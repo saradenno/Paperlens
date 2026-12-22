@@ -29,6 +29,7 @@ from datetime import datetime
 from pathlib import Path
 
 APP = Path(__file__).resolve().parent.parent
+START_DIR = Path.cwd()  # relative paths given on the command line are read from here
 sys.path.insert(0, str(APP / "backend"))
 sys.path.insert(0, str(APP / "backend" / "pipeline"))
 os.chdir(APP / "backend" / "data")
@@ -225,7 +226,7 @@ def question_measures(q, title, paras):
 
 
 def main(folder):
-    folder = Path(folder)
+    folder = (START_DIR / Path(folder).expanduser()).resolve()
     upload_a = load_version_a()
     versions = {}
     for key, paper in PAPERS.items():
