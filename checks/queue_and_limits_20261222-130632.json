@@ -1,0 +1,101 @@
+{
+ "app": "app v1.2",
+ "checks": [
+  {
+   "check": "remaining requests 0 -> requests_per_day",
+   "passed": true
+  },
+  {
+   "check": "remaining tokens 0 -> tokens_per_minute (headers in any case)",
+   "passed": true
+  },
+  {
+   "check": "both above 0 -> other",
+   "passed": true
+  },
+  {
+   "check": "reset durations parsed",
+   "passed": true
+  },
+  {
+   "check": "job status needs the access code",
+   "passed": true
+  },
+  {
+   "check": "unknown job gives a clear message",
+   "passed": true
+  },
+  {
+   "check": "429 then success: answered after 1 retry",
+   "passed": true
+  },
+  {
+   "check": "waiting state reported while Groq asks to wait",
+   "passed": true
+  },
+  {
+   "check": "run record keeps the rate-limit event and all attempts",
+   "passed": true
+  },
+  {
+   "check": "repeated 429: gives up after 2 retries (3 requests)",
+   "passed": true
+  },
+  {
+   "check": "repeated 429: message asks to try again shortly",
+   "passed": true
+  },
+  {
+   "check": "retry-after above the 60 s budget: no waiting, 1 request",
+   "passed": true
+  },
+  {
+   "check": "daily allowance used up: 1 request, no retry",
+   "passed": true
+  },
+  {
+   "check": "daily message differs and gives the reset time",
+   "passed": true
+  },
+  {
+   "check": "three testers: all answered",
+   "passed": true
+  },
+  {
+   "check": "requests to Groq never overlap",
+   "passed": true
+  },
+  {
+   "check": "answered in arrival order",
+   "passed": true
+  },
+  {
+   "check": "later testers saw their place in line",
+   "passed": true
+  },
+  {
+   "check": "each tester got their own paper and passages",
+   "passed": true
+  },
+  {
+   "check": "browser: queue position shown",
+   "passed": true
+  },
+  {
+   "check": "browser: Groq wait shown",
+   "passed": true
+  },
+  {
+   "check": "browser: daily message shown, not a silent failure",
+   "passed": true
+  },
+  {
+   "check": "event log: one line per 429 with the limit and remaining counts",
+   "passed": true
+  },
+  {
+   "check": "event log: give-up and daily actions recorded",
+   "passed": true
+  }
+ ]
+}

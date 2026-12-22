@@ -9,7 +9,9 @@ claims to use my evaluated setup when it does not.
 What this adds around the pipeline (app v1.x, not part of v1):
   - reading the "What's missing" line for display (explicit "nothing", stated, omitted);
   - per-passage citation flags for display;
-  - one retry after a short Groq rate-limit wait;
+  - Groq rate-limit handling: follow retry-after up to 2 retries and 60 s of waiting in total,
+    a separate message when the daily request allowance is used up, and a log line naming the limit;
+    the shared queue that sends one request at a time is in jobs.py;
   - a run record for each answer, returned to the browser, which keeps and exports it.
 The raw answer is always kept unchanged.
 """
@@ -28,7 +30,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 PIPELINE_DIR = HERE / "pipeline"
 DATA_DIR = Path(os.environ.get("PAPERLENS_DATA_DIR", HERE / "data")).resolve()
-APP_VERSION = "app v1.1"  # v1.1: interface revision only (passage display); pipeline v1 unchanged
+APP_VERSION = "app v1.2"  # v1.1: passage display; v1.2: shared queue and rate-limit handling. Pipeline v1 unchanged
 
 # Fingerprints from Config/v1/manifest.json (frozen on 19 December 2026, run 20261219-104355).
 V1_SHA256 = {
@@ -143,25 +145,102 @@ def _groq_key():
     return key
 
 
-def ask(paper_id, question, mode, max_wait_s=20):
+MAX_RETRIES = 2          # retries after a 429, per question
+MAX_TOTAL_WAIT_S = 60    # waiting in total, per question
+
+
+def _header(headers, name):
+    return next((v for k, v in (headers or {}).items() if k.lower() == name), None)
+
+
+def _num(v):
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return None
+
+
+def parse_duration(text):
+    """Groq reset headers look like '7.66s', '2m59.56s' or '1h2m3s'. Returns seconds or None."""
+    if not text:
+        return None
+    parts = re.findall(r"(\d+(?:\.\d+)?)(ms|h|m|s)", str(text))
+    if not parts:
+        return _num(text)
+    factor = {"h": 3600, "m": 60, "s": 1, "ms": 0.001}
+    return sum(float(n) * factor[u] for n, u in parts)
+
+
+def classify_rate_limit(headers):
+    """Which limit a 429 points to, from Groq's headers. Groq reports requests per day and
+    tokens per minute in its headers; requests per minute and tokens per day have no header,
+    so a 429 with both remaining counts above zero is reported as 'other'."""
+    remaining_requests = _num(_header(headers, "x-ratelimit-remaining-requests"))
+    remaining_tokens = _num(_header(headers, "x-ratelimit-remaining-tokens"))
+    if remaining_requests is not None and remaining_requests <= 0:
+        limit = "requests_per_day"
+    elif remaining_tokens is not None and remaining_tokens <= 0:
+        limit = "tokens_per_minute"
+    else:
+        limit = "other"
+    return {"limit": limit, "retry_after_s": _num(_header(headers, "retry-after")),
+            "remaining_requests_per_day": remaining_requests, "remaining_tokens_per_minute": remaining_tokens,
+            "reset_requests": _header(headers, "x-ratelimit-reset-requests"),
+            "reset_tokens": _header(headers, "x-ratelimit-reset-tokens")}
+
+
+def _readable_wait(seconds):
+    if seconds is None:
+        return "a while"
+    seconds = int(round(seconds))
+    if seconds < 90:
+        return f"about {max(seconds, 1)} seconds"
+    if seconds < 5400:
+        return f"about {round(seconds / 60)} minutes"
+    return f"about {round(seconds / 3600)} hours"
+
+
+def ask(paper_id, question, mode, on_status=None, run_ref=None):
+    """Answer one question with the frozen request. on_status(state, info) reports waiting."""
     job = build_job(paper_id, question, mode)
     body = job["request_body"]
-    attempts = call_groq(_groq_key(), body, max_attempts=1)
-    last = attempts[-1]
-    if last.get("http_status") == 429:
-        headers = last.get("rate_limit_headers") or {}
-        wait = float(next((v for k, v in headers.items() if k.lower() == "retry-after"), 60))
-        if wait > max_wait_s:
-            raise AppError(429, "Groq's free rate limit is reached for the moment. Please try again in a minute.",
-                           {"retry_after_s": wait})
-        time.sleep(wait + 1)
+    attempts, rate_events, waited = [], [], 0.0
+    while True:
         attempts += call_groq(_groq_key(), body, max_attempts=1)
         last = attempts[-1]
+        if last.get("http_status") != 429:
+            break
+        rl = classify_rate_limit(last.get("rate_limit_headers"))
+        retries_done = sum(1 for a in attempts if a.get("http_status") == 429) - 1
+        wait = rl["retry_after_s"] if rl["retry_after_s"] is not None else 60.0
+        event = {"event": "rate_limit", "ref": run_ref, "paper_id": paper_id, "mode": mode, **rl}
+        if rl["limit"] == "requests_per_day":
+            reset = parse_duration(rl["reset_requests"])
+            _log({**event, "action": "gave_up_daily"})
+            raise AppError(429, "Today's free Groq allowance for PaperLens is used up, so a short wait will not help. "
+                                f"It resets in {_readable_wait(reset)}. Please try again then.",
+                           {"limit": rl["limit"], "reset_s": reset})
+        if retries_done >= MAX_RETRIES or waited + wait > MAX_TOTAL_WAIT_S:
+            _log({**event, "action": "gave_up", "retries_done": retries_done, "waited_s": waited})
+            raise AppError(429, "Groq's free limit is reached for the moment. "
+                                f"Please try again in {_readable_wait(wait)}.",
+                           {"limit": rl["limit"], "retry_after_s": wait})
+        _log({**event, "action": "retry", "retry_number": retries_done + 1, "wait_s": wait})
+        rate_events.append({**{k: v for k, v in rl.items()}, "retry_number": retries_done + 1})
+        if on_status:
+            on_status("waiting_rate_limit", {"wait_s": wait, "retry_number": retries_done + 1,
+                                             "max_retries": MAX_RETRIES, "limit": rl["limit"]})
+        time.sleep(wait + 1)
+        waited += wait + 1
+        if on_status:
+            on_status("running", {})
     resp = last.get("response") or {}
     choice = (resp.get("choices") or [{}])[0]
     msg = choice.get("message") or {}
     raw = msg.get("content")
     if last.get("http_status") != 200 or raw is None:
+        _log({"event": "error", "ref": run_ref, "paper_id": paper_id, "mode": mode,
+              "http_status": last.get("http_status")})
         raise AppError(502, "The model did not return an answer. Please try again.",
                        {"http_status": last.get("http_status"), "error": last.get("error") or resp.get("error")})
     supplied = [int(p["pid"][1:]) for p in job["retrieved"]]
@@ -179,10 +258,11 @@ def ask(paper_id, question, mode, max_wait_s=20):
         "http_status": last.get("http_status"), "finish_reason": choice.get("finish_reason"),
         "usage": resp.get("usage"), "model_returned": resp.get("model"),
         "attempts": [{k: v for k, v in a.items() if k not in ("response", "response_text")} for a in attempts],
+        "rate_limit_events": rate_events,
         "answer_raw": raw, "citations": cites, **reading,
     }
     _log({"event": "answer", "run_id": record["run_id"], "paper_id": paper_id, "mode": mode,
-          "retrieved_ids": [p["pid"] for p in job["retrieved"]],
+          "retrieved_ids": [p["pid"] for p in job["retrieved"]], "retries": len(rate_events),
           "finish_reason": record["finish_reason"], "usage": record["usage"]})
     return record
 

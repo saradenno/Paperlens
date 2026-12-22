@@ -69,3 +69,20 @@ export function passagesToggleLabel(count: number, open: boolean): string {
   if (open) return 'Hide the retrieved passages';
   return `View the ${count} retrieved passage${count === 1 ? '' : 's'}`;
 }
+
+/** What the interface says while a question waits. Questions from all testers share one queue. */
+export function waitingText(s: { state: string; position?: number; wait_s?: number; retry_number?: number; max_retries?: number } | null,
+  mode: 'rag' | 'baseline'): string {
+  const working = mode === 'rag' ? 'Retrieving paragraphs and asking the model…' : 'Asking without passages…';
+  if (!s || s.state === 'running') return working;
+  if (s.state === 'queued') {
+    if (!s.position || s.position <= 1) return working;
+    const ahead = s.position - 1;
+    return `Waiting to answer your question: ${ahead} question${ahead === 1 ? '' : 's'} ahead of yours. PaperLens answers questions from all testers one at a time.`;
+  }
+  if (s.state === 'waiting_rate_limit') {
+    const secs = Math.max(1, Math.round(s.wait_s ?? 0));
+    return `Waiting to answer your question: Groq's free limit asked PaperLens to wait about ${secs} second${secs === 1 ? '' : 's'} (retry ${s.retry_number ?? 1} of ${s.max_retries ?? 2}).`;
+  }
+  return working;
+}

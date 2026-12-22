@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { answerParts, citationIds, collapsedByDefault, missingDisplay, orderedPassages, passagesToggleLabel, readableMath, unknownCitations } from '../lib/answer';
+import { answerParts, citationIds, collapsedByDefault, missingDisplay, orderedPassages, passagesToggleLabel, readableMath, unknownCitations, waitingText } from '../lib/answer';
 
 const passages = [
   { pid: 'P2', rank: 1, heading: null, text: 'a' },
@@ -50,5 +50,16 @@ describe('retrieved-passages section', () => {
     expect(passagesToggleLabel(10, false)).toBe('View the 10 retrieved passages');
     expect(passagesToggleLabel(1, false)).toBe('View the 1 retrieved passage');
     expect(passagesToggleLabel(7, true)).toBe('Hide the retrieved passages');
+  });
+});
+
+describe('waiting text', () => {
+  it('shows the place in the shared queue', () => {
+    expect(waitingText({ state: 'queued', position: 3 }, 'rag')).toBe('Waiting to answer your question: 2 questions ahead of yours. PaperLens answers questions from all testers one at a time.');
+    expect(waitingText({ state: 'queued', position: 1 }, 'rag')).toBe('Retrieving paragraphs and asking the model…');
+  });
+  it('shows a Groq wait with the retry number', () => {
+    expect(waitingText({ state: 'waiting_rate_limit', wait_s: 7.4, retry_number: 1, max_retries: 2 }, 'baseline'))
+      .toBe("Waiting to answer your question: Groq's free limit asked PaperLens to wait about 7 seconds (retry 1 of 2).");
   });
 });

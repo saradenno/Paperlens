@@ -34,7 +34,9 @@ async def main():
         b=await p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
         pg=await b.new_page(viewport={'width':1440,'height':1000}); recs=[]
         async def onresp(r):
-            if '/api/ask' in r.url and r.status==200: recs.append(await r.json())
+            if '/api/ask' in r.url and r.status==200:
+                j=await r.json()
+                if j.get('state')=='done': recs.append(j['result'])
         pg.on('response', lambda r: asyncio.ensure_future(onresp(r)))
         errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto('http://127.0.0.1:8000/'); await pg.get_by_label('Access code from the researcher').fill('test123')
@@ -110,7 +112,7 @@ async def main():
         data=json.load(open(await (await d.value).path()))
         e2=next(e for e in data['entries'] if e['id']==r2['run_id'])
         ok('export keeps all 10 passages for the collapsed R2', len(e2['rag']['retrieved'])==10 and [x['pid'] for x in e2['rag']['retrieved']]==bm25(R2))
-        ok('export app version', data.get('app')=='app v1.1' or 'v1.1' in json.dumps(data)[:400], data.get('app'))
+        ok('export app version', data.get('app')=='app v1.2' or 'v1.2' in json.dumps(data)[:400], data.get('app'))
         await pg.keyboard.press('Escape')
         await pg.set_viewport_size({'width':420,'height':900}); await pg.wait_for_timeout(400); await pg.screenshot(path='/tmp/v11_mobile.png', full_page=True)
         ok('no page errors', not errs, errs)
@@ -120,6 +122,6 @@ async def main():
     print(f"\n{sum(r for _,r in results)}/{len(results)} checks passed")
     from datetime import datetime
     out = APP / 'checks' / f"passage_display_{datetime.now().strftime('%Y%m%d-%H%M%S')}.json"
-    out.write_text(json.dumps({"app": "app v1.1", "checks": [{"check": n, "passed": r} for n, r in results]}, indent=1))
+    out.write_text(json.dumps({"app": "app v1.2", "checks": [{"check": n, "passed": r} for n, r in results]}, indent=1))
     print('Report:', out.relative_to(APP))
 asyncio.run(main())

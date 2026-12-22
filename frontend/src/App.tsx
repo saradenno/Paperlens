@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AlertTriangle, ArrowUp, ArrowUpRight, BookOpen, Check, ChevronDown, ChevronRight, CircleHelp, Clock3, Columns2, Copy, Download, FileText, FlaskConical, History, Info, KeyRound, Leaf, Loader2, MessageSquare, Plus, Settings2, ShieldCheck, Sparkles, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { answerParts, citationIds, collapsedByDefault, missingDisplay, orderedPassages, passagesToggleLabel, readableMath, unknownCitations, type Passage } from '@/lib/answer';
-import { api, ApiError, type Info as AppInfo, type Paper, type RunRecord } from '@/lib/api';
+import { answerParts, citationIds, collapsedByDefault, missingDisplay, orderedPassages, passagesToggleLabel, readableMath, unknownCitations, waitingText, type Passage } from '@/lib/answer';
+import { api, ApiError, type Info as AppInfo, type Paper, type JobStatus, type RunRecord } from '@/lib/api';
 import { exportStore, loadStore, saveStore, type Entry, type Store } from '@/lib/records';
 
 const CATEGORIES: [string, string][] = [
@@ -41,6 +41,8 @@ export default function App() {
   const [copied, setCopied] = useState(false);
   // Open/closed state of the retrieved-passages section, per run. Display only: never sent anywhere.
   const [panelOpen, setPanelOpen] = useState<Record<string, boolean>>({});
+  // Place in the shared queue or Groq wait for the question being answered.
+  const [waiting, setWaiting] = useState<JobStatus | null>(null);
   const composer = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => { saveStore(store); }, [store]);
@@ -94,13 +96,13 @@ export default function App() {
     if (!q || busy || !paperId) return;
     setBusy('rag'); setError(''); setNotice(''); setCompare(false); setCopied(false); setSelectedPassage('');
     try {
-      const record = await api.ask(code, paperId, q, 'rag');
+      const record = await api.ask(code, paperId, q, 'rag', setWaiting);
       const e: Entry = { id: record.run_id, paper_id: paperId, question: q, rag: record };
       setStore((s) => ({ ...s, entries: [e, ...s.entries] }));
       setCurrentId(e.id); setInput('');
     } catch (err) {
       setError(`Your question was not answered. ${(err as Error).message}`);
-    } finally { setBusy(''); }
+    } finally { setBusy(''); setWaiting(null); }
   }
 
   async function toggleCompare() {
@@ -110,11 +112,11 @@ export default function App() {
     if (entry.baseline) return;
     setBusy('baseline'); setError('');
     try {
-      const record = await api.ask(code, entry.paper_id, entry.question, 'baseline');
+      const record = await api.ask(code, entry.paper_id, entry.question, 'baseline', setWaiting);
       updateEntry(entry.id, { baseline: record });
     } catch (err) {
       setError((err as Error).message); setCompare(false);
-    } finally { setBusy(''); }
+    } finally { setBusy(''); setWaiting(null); }
   }
 
   async function sendFeedback(run: RunRecord, rating: 'helpful' | 'problem', cat = '', text = '') {
@@ -185,7 +187,7 @@ export default function App() {
       <div className="sidebar-bottom">
         <div className="little-note"><div className="note-icon"><Leaf size={18}/></div><strong>Check the passages.</strong><p>An answer with citations still<br/>needs a reader who checks them.</p></div>
         <button className="nav-item" onClick={() => setModal('guide')}><CircleHelp size={17}/>How PaperLens works<ArrowUpRight size={13}/></button>
-        <div className="profile"><div className="avatar">P</div><div><strong>Research prototype</strong><span>pipeline {info?.pipeline ?? 'v1'} · {info?.app ?? 'app v1.1'}</span></div><button aria-label="Open settings and records" onClick={() => setModal('settings')}><Settings2 size={17}/></button></div>
+        <div className="profile"><div className="avatar">P</div><div><strong>Research prototype</strong><span>pipeline {info?.pipeline ?? 'v1'} · {info?.app ?? 'app v1.2'}</span></div><button aria-label="Open settings and records" onClick={() => setModal('settings')}><Settings2 size={17}/></button></div>
       </div>
     </aside>
     <div className="workspace">
@@ -212,14 +214,14 @@ export default function App() {
                 </article>
                 {compare && <article className="baseline-card"><div className="baseline-label"><Columns2 size={16}/><strong>No-passages answer</strong><span>Baseline</span></div>
                   <div className="baseline-warning"><Info size={14}/>Same model, given only the paper’s title and the question. No passages were supplied.</div>
-                  {entry.baseline ? <><div className="answer-body">{readableMath(entry.baseline.answer_text).split(/\n\s*\n/).map((p, i) => <p key={i}>{p}</p>)}</div>{feedbackControls(entry.baseline)}</> : <p className="loading-line"><Loader2 size={14} className="spin"/>Asking without passages…</p>}
+                  {entry.baseline ? <><div className="answer-body">{readableMath(entry.baseline.answer_text).split(/\n\s*\n/).map((p, i) => <p key={i}>{p}</p>)}</div>{feedbackControls(entry.baseline)}</> : <p className="loading-line" role="status"><Loader2 size={14} className="spin"/>{waitingText(busy === 'baseline' ? waiting : null, 'baseline')}</p>}
                 </article>}
               </div>}
               {notice && <p className="feedback-notice" role="status"><Check size={15}/>{notice}</p>}
               {rag && <button className="run-details" onClick={() => setModal('run')}><span><Clock3 size={12}/>{rag.run_id}<span>·</span>pipeline {rag.pipeline}, {rag.app}</span><span>Run details<ArrowUpRight size={11}/></span></button>}
             </> : <div className="question-block empty-state"><h2>Ask your first question about this paper.</h2><p>PaperLens retrieves 10 paragraphs of the paper, answers only from them and shows them on the right, with what they do not contain.</p></div>}
 
-            {busy === 'rag' && <p className="loading-line"><Loader2 size={14} className="spin"/>Retrieving paragraphs and asking the model…</p>}
+            {busy === 'rag' && <p className="loading-line" role="status" data-testid="waiting-line"><Loader2 size={14} className="spin"/>{waitingText(waiting, 'rag')}</p>}
             {error && <p className="warning" role="alert"><AlertTriangle size={13}/>{error}</p>}
             <form className="composer" onSubmit={(e) => { e.preventDefault(); ask(input); }}>
               <textarea ref={composer} aria-label="Ask a question about this paper" value={input} maxLength={600} onChange={(e) => setInput(e.target.value)} placeholder="What would you like to know about this paper?" onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(input); } }}/>
@@ -263,7 +265,7 @@ export default function App() {
       {modal === 'guide' && <div className="guide-content"><h3>1. Choose a paper and ask a question</h3><p>PaperLens finds the 10 paragraphs of the paper that best match your question (BM25 retrieval) and asks a language model to answer only from them.</p><h3>2. Follow the citations</h3><p>Click a paragraph ID to highlight it. Cited paragraphs come first; the others keep their retrieval rank. A citation shows where to look; check whether the paragraph really supports the claim. A red ID was not among the retrieved paragraphs.</p><h3>3. Look at what is missing</h3><p>If the retrieved paragraphs do not contain part of the answer, PaperLens says so. That describes these paragraphs, not the whole paper. In that case the retrieved-passages section starts collapsed; open it to inspect all passages, or click a citation to jump to one.</p><h3>4. Compare and give feedback</h3><p>The no-passages answer comes from the same model with only the title and the question. Feedback is linked to each answer’s run ID. Each question is answered on its own; earlier questions are not sent.</p></div>}
       {modal === 'privacy' && <div className="guide-content"><p>{info?.notice}</p><p>The access code limits the app to invited testers, so the free model allowance is not used up by others.</p></div>}
       {modal === 'settings' && <div className="settings-list"><div><span>Model</span><strong>{info?.model}</strong></div><div><span>Retrieved passages</span><strong>{info?.k}</strong></div><div><span>Version</span><strong>pipeline {info?.pipeline}, {info?.app}</strong></div><div><span>Pipeline files verified</span><strong>{info?.verified ? 'Yes' : 'No'}</strong></div><div><span>Records in this browser</span><strong>{store.entries.length} questions, {store.feedback.length} feedback</strong></div>
-        <button className="primary-button" onClick={() => exportStore(store, info?.app ?? 'app v1.1')}><Download size={15}/>Export records (JSON)</button>
+        <button className="primary-button" onClick={() => exportStore(store, info?.app ?? 'app v1.2')}><Download size={15}/>Export records (JSON)</button>
         <p>The researcher exports these records after each session; the server does not keep them.</p>
         <button className="subtle-button" onClick={() => { setCode(''); writeCode(''); setModal(''); }}>Sign out (forget the access code)</button></div>}
       {modal === 'run' && rag && <div className="settings-list"><div><span>Mode</span><strong>RAG{entry?.baseline ? ' + no-passages comparison' : ''}</strong></div><div><span>Version</span><strong>pipeline {rag.pipeline}, {rag.app}</strong></div><div><span>Finish</span><strong>{rag.finish_reason}</strong></div><div><span>Tokens (prompt / completion)</span><strong>{String(rag.usage?.prompt_tokens ?? '–')} / {String(rag.usage?.completion_tokens ?? '–')}</strong></div>

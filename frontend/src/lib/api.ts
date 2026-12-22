@@ -13,6 +13,12 @@ export type RunRecord = {
 };
 export type FeedbackRecord = { run_id: string; rating: 'helpful' | 'problem'; category: string | null; comment: string | null; saved_utc: string };
 
+export type JobStatus = {
+  job_id: string; state: 'queued' | 'running' | 'waiting_rate_limit' | 'done' | 'error'; mode: 'rag' | 'baseline';
+  position?: number; wait_s?: number; retry_number?: number; max_retries?: number; limit?: string;
+  result?: RunRecord; error?: { status: number; message: string; limit?: string };
+};
+
 export class ApiError extends Error {
   constructor(public status: number, message: string) { super(message); }
 }
@@ -37,8 +43,26 @@ export const api = {
   health: () => call<{ status: string; verified: boolean }>('/api/health', ''),
   info: () => call<Info>('/api/info', ''),
   papers: (code: string) => call<Paper[]>('/api/papers', code),
-  ask: (code: string, paper_id: string, question: string, mode: 'rag' | 'baseline') =>
-    call<RunRecord>('/api/ask', code, { paper_id, question, mode }),
+  /** Queues the question on the server, then polls until it is answered. Questions from all
+   *  testers are answered one at a time; onStatus reports the place in line and any wait. */
+  ask: async (code: string, paper_id: string, question: string, mode: 'rag' | 'baseline',
+    onStatus?: (s: JobStatus) => void): Promise<RunRecord> => {
+    let status = await call<JobStatus>('/api/ask', code, { paper_id, question, mode });
+    let networkErrors = 0;
+    const started = Date.now();
+    while (status.state !== 'done' && status.state !== 'error') {
+      onStatus?.(status);
+      if (Date.now() - started > 10 * 60 * 1000) throw new ApiError(0, 'Your question took too long to answer. Please try again.');
+      await new Promise((r) => setTimeout(r, 1000));
+      try { status = await call<JobStatus>(`/api/ask/${status.job_id}`, code); networkErrors = 0; }
+      catch (err) {
+        if (err instanceof ApiError && err.status === 0 && ++networkErrors < 5) continue;
+        throw err;
+      }
+    }
+    if (status.state === 'error') throw new ApiError(status.error?.status ?? 500, status.error?.message ?? 'Your question could not be answered.');
+    return status.result as RunRecord;
+  },
   feedback: (code: string, run_id: string, rating: 'helpful' | 'problem', category: string | null, comment: string | null) =>
     call<FeedbackRecord>('/api/feedback', code, { run_id, rating, category, comment }),
 };

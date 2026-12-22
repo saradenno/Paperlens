@@ -15,6 +15,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+import jobs
 import service
 
 app = FastAPI(title="PaperLens", docs_url=None, redoc_url=None)
@@ -74,10 +75,17 @@ def papers(x_access_code: str | None = Header(default=None)):
     return [{k: p[k] for k in ("paper_id", "title", "article_only", "n_paragraphs")} for p in service.paper_list()]
 
 
-@app.post("/api/ask")
+@app.post("/api/ask", status_code=202)
 def ask(body: AskIn, x_access_code: str | None = Header(default=None)):
+    """Queues the question; the browser then polls /api/ask/{job_id}."""
     _check_code(x_access_code)
-    return service.ask(body.paper_id, body.question, body.mode)
+    return jobs.submit(body.paper_id, body.question, body.mode)
+
+
+@app.get("/api/ask/{job_id}")
+def ask_status(job_id: str, x_access_code: str | None = Header(default=None)):
+    _check_code(x_access_code)
+    return jobs.status(job_id)
 
 
 @app.post("/api/feedback")
