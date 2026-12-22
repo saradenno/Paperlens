@@ -1,0 +1,18 @@
+{
+ "experiment": "Upload experiment 1 (validation)",
+ "upload_version": "B",
+ "settings": {
+  "backend": "groq",
+  "model": "openai/gpt-oss-20b",
+  "retrieval": "BM25 (rank-bm25; lowercase word tokens; title and headings not indexed)",
+  "k": 10,
+  "prompt_version": "v1",
+  "temperature": 1.0,
+  "top_p": 1.0,
+  "reasoning_effort": "medium",
+  "include_reasoning": true,
+  "max_completion_tokens": 4096,
+  "seed": 42
+ },
+ "prompt_version": "v1"
+}
