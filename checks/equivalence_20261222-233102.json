@@ -1,0 +1,182 @@
+{
+ "saved": "20261222-233102",
+ "dev_run": "Outputs/step3_dev_runs/20261219-104355/responses.jsonl",
+ "passed": 34,
+ "total": 34,
+ "results": [
+  {
+   "check": "pipeline files and filter match the v1 fingerprints",
+   "passed": true,
+   "detail": {
+    "rag_core.py": true,
+    "answer_dev.py": true,
+    "Article-only filter.csv": true
+   }
+  },
+  {
+   "check": "paper text identical to PeerQA for all 23 selected papers (5841 lines)",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "paper list has one entry per selected paper",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "#30 rag: same title",
+   "passed": true,
+   "detail": "'Deep Keyphrase Generation' vs 'Deep Keyphrase Generation'"
+  },
+  {
+   "check": "#30 rag: same paragraph IDs, order and text",
+   "passed": true,
+   "detail": "app ['P32', 'P74', 'P2', 'P55', 'P43', 'P18', 'P88', 'P25', 'P76', 'P68'] vs v1 ['P32', 'P74', 'P2', 'P55', 'P43', 'P18', 'P88', 'P25', 'P76', 'P68']"
+  },
+  {
+   "check": "#30 rag: same BM25 scores",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "#30 rag: same request body (prompt, model and settings)",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "#30 baseline: same title",
+   "passed": true,
+   "detail": "'Deep Keyphrase Generation' vs 'Deep Keyphrase Generation'"
+  },
+  {
+   "check": "#30 baseline: same paragraph IDs, order and text",
+   "passed": true,
+   "detail": "app [] vs v1 []"
+  },
+  {
+   "check": "#30 baseline: same BM25 scores",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "#30 baseline: same request body (prompt, model and settings)",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "#0 rag: same title",
+   "passed": true,
+   "detail": "'A Human Evaluation Of Amr-To-English Generation Systems' vs 'A Human Evaluation Of Amr-To-English Generation Systems'"
+  },
+  {
+   "check": "#0 rag: same paragraph IDs, order and text",
+   "passed": true,
+   "detail": "app ['P39', 'P33', 'P45', 'P37', 'P34', 'P29', 'P27', 'P83', 'P48', 'P12'] vs v1 ['P39', 'P33', 'P45', 'P37', 'P34', 'P29', 'P27', 'P83', 'P48', 'P12']"
+  },
+  {
+   "check": "#0 rag: same BM25 scores",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "#0 rag: same request body (prompt, model and settings)",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "#0 baseline: same title",
+   "passed": true,
+   "detail": "'A Human Evaluation Of Amr-To-English Generation Systems' vs 'A Human Evaluation Of Amr-To-English Generation Systems'"
+  },
+  {
+   "check": "#0 baseline: same paragraph IDs, order and text",
+   "passed": true,
+   "detail": "app [] vs v1 []"
+  },
+  {
+   "check": "#0 baseline: same BM25 scores",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "#0 baseline: same request body (prompt, model and settings)",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "#1 rag: same title",
+   "passed": true,
+   "detail": "'A Neural Pairwise Ranking Model For Readability Assessment' vs 'A Neural Pairwise Ranking Model For Readability Assessment'"
+  },
+  {
+   "check": "#1 rag: same paragraph IDs, order and text",
+   "passed": true,
+   "detail": "app ['P47', 'P72', 'P109', 'P2', 'P50', 'P46', 'P118', 'P110', 'P105', 'P91'] vs v1 ['P47', 'P72', 'P109', 'P2', 'P50', 'P46', 'P118', 'P110', 'P105', 'P91']"
+  },
+  {
+   "check": "#1 rag: same BM25 scores",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "#1 rag: same request body (prompt, model and settings)",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "#1 baseline: same title",
+   "passed": true,
+   "detail": "'A Neural Pairwise Ranking Model For Readability Assessment' vs 'A Neural Pairwise Ranking Model For Readability Assessment'"
+  },
+  {
+   "check": "#1 baseline: same paragraph IDs, order and text",
+   "passed": true,
+   "detail": "app [] vs v1 []"
+  },
+  {
+   "check": "#1 baseline: same BM25 scores",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "#1 baseline: same request body (prompt, model and settings)",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "What's missing read as 'nothing' (explicit nothing)",
+   "passed": true,
+   "detail": "nothing"
+  },
+  {
+   "check": "What's missing read as 'stated' (names missing information)",
+   "passed": true,
+   "detail": "stated"
+  },
+  {
+   "check": "What's missing read as 'omitted' (line omitted)",
+   "passed": true,
+   "detail": "omitted"
+  },
+  {
+   "check": "What's missing read as 'nothing' (curly apostrophe and bold)",
+   "passed": true,
+   "detail": "nothing"
+  },
+  {
+   "check": "#30 development answer read as 'nothing'",
+   "passed": true,
+   "detail": "nothing"
+  },
+  {
+   "check": "#0 development answer read as 'nothing'",
+   "passed": true,
+   "detail": "nothing"
+  },
+  {
+   "check": "#1 development answer read as 'stated'",
+   "passed": true,
+   "detail": "stated"
+  }
+ ]
+}

@@ -264,3 +264,11 @@ button:focus-visible, textarea:focus-visible { outline: 2px solid var(--primary)
 @media (min-width: 851px) { .sidebar { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--border) transparent; } .sidebar-bottom { padding-top: 24px; } .sidebar .workspace-label { margin-top: 26px; } .sidebar-spaces { max-height: 170px; } }
 .sidebar > * { flex-shrink: 0; }
 @media(max-width:850px) { .sidebar-empty { display: none; } }
+
+/* app v1.4: uploaded papers */
+.upload-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #fff4dd; color: #8a5a00; border: 1px solid #f1d39a; white-space: nowrap; }
+.answer-heading .upload-pill, .baseline-label .upload-pill { margin-left: 6px; }
+.passage-page { font-size: 11px; color: #6b6b6b; }
+.upload-section { margin-top: 22px; padding-top: 16px; border-top: 1px solid rgba(0,0,0,.08); display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.upload-note { font-size: 12.5px; line-height: 1.5; color: #5d5d5d; margin: 0; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

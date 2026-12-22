@@ -1,4 +1,4 @@
-"""Browser check of subject spaces (app v1.3), against scripts/ui_test_server.py (canned model
+"""Browser check of subject spaces (app v1.3; updated for v1.4), against scripts/ui_test_server.py (canned model
 replies, no model calls). Checks that spaces only offer their own papers, keep their questions
 separate, persist in the browser, keep records when a space is deleted, and make no model request."""
 import asyncio, json, os, re
@@ -47,7 +47,9 @@ async def main():
             await pg.get_by_role('button', name='Add paper').click()
         rows = await pg.locator('.space-paper-row strong').all_inner_texts()
         ok('two papers added, in order', rows == [A, B], rows)
-        ok('library says PeerQA papers for now, uploads later', await pg.get_by_text('Uploading one scientific paper of your own is planned').count() == 1)
+        # app v1.4: the "uploads later" note is replaced by the upload section (checked in check_upload_flow.py)
+        ok('space library offers adding PeerQA papers and uploading a scientific paper', await pg.get_by_test_id('upload-section').count() == 1
+           and await pg.get_by_text('Uploading one scientific paper of your own is planned').count() == 0)
         await pg.screenshot(path=str(APP / 'checks' / 'spaces_library.png'))
         await pg.get_by_role('button', name='Ask in this space').click(); await pg.wait_for_timeout(300)
         ok('space context shows the space and its rule', 'Readability research' in await ctx.inner_text() and 'one paper per question' in await ctx.inner_text(), await ctx.inner_text())

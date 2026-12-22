@@ -17,6 +17,7 @@ from pydantic import BaseModel, Field
 
 import jobs
 import service
+import upload as upload_extraction
 
 app = FastAPI(title="PaperLens", docs_url=None, redoc_url=None)
 DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"
@@ -26,6 +27,12 @@ NOTICE = ("When you ask a question, your question and the paper you chose are se
           "paragraphs to Groq, which runs the language model. For the no-passages comparison, only your question "
           "and the title are sent. Your question, the answer and any feedback are kept in this browser so the "
           "researcher can export them; the server does not keep them.")
+
+UPLOAD_NOTICE = ("Uploads are meant for scientific papers; PaperLens does not check what you upload. Your PDF is "
+                 "processed temporarily on the PaperLens server to extract its text, and is not stored there. The "
+                 "extracted text is kept in this browser. When you ask a question, your question, the paper's title "
+                 "and the 10 retrieved passages are sent to Groq to generate the answer. Answers about uploaded "
+                 "papers have not been evaluated: check them against the passages and the paper.")
 
 
 def _check_code(code):
@@ -43,10 +50,24 @@ async def _app_error(_request: Request, exc: service.AppError):
     return JSONResponse(status_code=exc.status, content={"error": exc.message, **exc.detail})
 
 
+class UploadedPassage(BaseModel):
+    pid: int
+    text: str = Field(max_length=6000)
+    page: int | None = None
+    pages: list[int] | None = None
+
+
+class UploadedPaper(BaseModel):
+    title: str = Field(max_length=300)
+    passages: list[UploadedPassage] = Field(max_length=3000)
+    extraction_version: str | None = Field(default=None, max_length=20)
+
+
 class AskIn(BaseModel):
-    paper_id: str
+    paper_id: str = Field(max_length=300)
     question: str = Field(max_length=600)
     mode: str
+    upload: UploadedPaper | None = None
 
 
 class FeedbackIn(BaseModel):
@@ -65,7 +86,9 @@ def health():
 
 @app.get("/api/info")
 def info():
-    return {"notice": NOTICE, "k": service.SETTINGS["k"], "model": service.SETTINGS["model"],
+    return {"notice": NOTICE, "upload_notice": UPLOAD_NOTICE,
+            "upload_limits": {"max_mb": upload_extraction.MAX_BYTES // (1024 * 1024), "max_pages": upload_extraction.MAX_PAGES},
+            "k": service.SETTINGS["k"], "model": service.SETTINGS["model"],
             "app": service.APP_VERSION, "pipeline": "v1", "verified": service.VERIFICATION["verified"]}
 
 
@@ -79,7 +102,35 @@ def papers(x_access_code: str | None = Header(default=None)):
 def ask(body: AskIn, x_access_code: str | None = Header(default=None)):
     """Queues the question; the browser then polls /api/ask/{job_id}."""
     _check_code(x_access_code)
-    return jobs.submit(body.paper_id, body.question, body.mode)
+    up = body.upload.model_dump() if body.upload is not None else None
+    return jobs.submit(body.paper_id, body.question, body.mode, up)
+
+
+@app.post("/api/upload")
+async def upload_pdf(request: Request, x_access_code: str | None = Header(default=None)):
+    """Extracts one PDF (sent as the raw request body) in memory with upload extraction
+    version B and returns the title and numbered passages. The PDF is not written to disk and
+    its text is not logged; only counts are logged."""
+    _check_code(x_access_code)
+    length = int(request.headers.get("content-length") or 0)
+    if length > upload_extraction.MAX_BYTES:
+        raise service.AppError(413, f"This PDF is larger than {upload_extraction.MAX_BYTES // (1024 * 1024)} MB.")
+    data = await request.body()
+    try:
+        title, paragraphs, report = upload_extraction.extract_paragraphs(data)
+    except upload_extraction.ExtractionError as e:
+        service._log({"event": "upload", "ok": False, "bytes": len(data)})
+        raise service.AppError(422, str(e))
+    except Exception:
+        service._log({"event": "upload", "ok": False, "bytes": len(data), "kind": "unexpected"})
+        raise service.AppError(422, "PaperLens could not read this PDF. Please try another file.")
+    finally:
+        del data
+    service._log({"event": "upload", "ok": True, "pages": report["pages"], "passages": report["paragraphs"],
+                  "extraction_version": report["extraction_version"]})
+    return {"title": title, "extraction_version": report["extraction_version"], "pages": report["pages"],
+            "passages": [{"pid": pid, "page": p["page"], "pages": p["pages"], "text": p["text"]}
+                         for pid, p in paragraphs.items()]}
 
 
 @app.get("/api/ask/{job_id}")

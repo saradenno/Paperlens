@@ -1,6 +1,6 @@
 // Display helpers for answers. They never change the saved raw answer.
 
-export type Passage = { pid: string; rank: number; heading: string | null; text: string; cited?: boolean };
+export type Passage = { pid: string; rank: number; heading: string | null; text: string; cited?: boolean; pages?: number[] };
 export type MissingStatus = 'nothing' | 'stated' | 'omitted' | null;
 
 const CITATION = /\[(P\d+(?:\s*[,;]\s*P\d+)*)\]|【(P\d+(?:\s*[,;]\s*P\d+)*)】/g;

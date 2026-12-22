@@ -1,8 +1,9 @@
 // Calls to the PaperLens backend (same origin). The access code is sent with each request.
 import type { MissingStatus, Passage } from './answer';
 
-export type Paper = { paper_id: string; title: string; article_only: boolean; n_paragraphs: number };
-export type Info = { notice: string; k: number; model: string; app: string; pipeline: string; verified: boolean };
+export type Paper = { paper_id: string; title: string; article_only: boolean; n_paragraphs: number; uploaded?: boolean; pages?: number };
+export type Info = { notice: string; upload_notice?: string; upload_limits?: { max_mb: number; max_pages: number }; k: number; model: string; app: string; pipeline: string; verified: boolean };
+export type UploadResult = { title: string; extraction_version: string; pages: number; passages: { pid: number; page: number | null; pages: number[]; text: string }[] };
 export type RunRecord = {
   run_id: string; saved_utc: string; app: string; pipeline: string; pipeline_verified: boolean;
   settings: Record<string, unknown>; paper_id: string; title: string; question: string; mode: 'rag' | 'baseline';
@@ -10,6 +11,8 @@ export type RunRecord = {
   usage: Record<string, unknown> | null; model_returned: string | null; attempts: unknown[];
   answer_raw: string; answer_text: string; missing_status: MissingStatus; missing_text: string | null;
   citations: { cited: number[]; supplied: number[]; not_supplied: number[] };
+  /** 'upload': an uploaded paper, labelled as not evaluated (app v1.4). Absent in older records = PeerQA. */
+  source?: 'peerqa' | 'upload'; evaluated?: boolean;
 };
 export type FeedbackRecord = { run_id: string; rating: 'helpful' | 'problem'; category: string | null; comment: string | null; saved_utc: string };
 
@@ -46,8 +49,8 @@ export const api = {
   /** Queues the question on the server, then polls until it is answered. Questions from all
    *  testers are answered one at a time; onStatus reports the place in line and any wait. */
   ask: async (code: string, paper_id: string, question: string, mode: 'rag' | 'baseline',
-    onStatus?: (s: JobStatus) => void): Promise<RunRecord> => {
-    let status = await call<JobStatus>('/api/ask', code, { paper_id, question, mode });
+    onStatus?: (s: JobStatus) => void, upload?: unknown): Promise<RunRecord> => {
+    let status = await call<JobStatus>('/api/ask', code, { paper_id, question, mode, ...(upload ? { upload } : {}) });
     let networkErrors = 0;
     const started = Date.now();
     while (status.state !== 'done' && status.state !== 'error') {
@@ -62,6 +65,18 @@ export const api = {
     }
     if (status.state === 'error') throw new ApiError(status.error?.status ?? 500, status.error?.message ?? 'Your question could not be answered.');
     return status.result as RunRecord;
+  },
+  /** Sends one PDF to be extracted in memory; nothing is stored on the server. */
+  upload: async (code: string, file: File): Promise<UploadResult> => {
+    let res: Response;
+    try {
+      res = await fetch('/api/upload', { method: 'POST', headers: { 'Content-Type': 'application/pdf', 'X-Access-Code': code }, body: file });
+    } catch {
+      throw new ApiError(0, 'The server could not be reached. If it was asleep, it can take about a minute to wake up; please try again.');
+    }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new ApiError(res.status, (data as { error?: string }).error ?? `The server answered with status ${res.status}.`);
+    return data as UploadResult;
   },
   feedback: (code: string, run_id: string, rating: 'helpful' | 'problem', category: string | null, comment: string | null) =>
     call<FeedbackRecord>('/api/feedback', code, { run_id, rating, category, comment }),

@@ -4,7 +4,8 @@ Groq's limits apply to my whole account, not per tester, so the server sends one
 request at a time, in arrival order, for everyone. Each question becomes a job that the
 browser polls: queued (with its place in line), running, waiting_rate_limit (Groq asked
 to wait), done or error. Jobs live in memory only and are removed 15 minutes after they
-finish; the browser keeps the run record. Render's free service runs one instance, so one
+finish; the browser keeps the run record. An uploaded paper's passages are dropped from the
+job as soon as it is answered. Render's free service runs one instance, so one
 in-process queue covers all testers.
 """
 
@@ -63,29 +64,30 @@ def _work():
             job["state"] = "running"
         try:
             result = service.ask(job["paper_id"], job["question"], job["mode"],
-                                 on_status=lambda state, info: _set_state(job, state, info), run_ref=job["id"])
+                                 on_status=lambda state, info: _set_state(job, state, info), run_ref=job["id"],
+                                 upload=job.get("upload"))
             with _lock:
-                job.update(state="done", result=result, finished=time.time())
+                job.update(state="done", result=result, finished=time.time(), upload=None)
         except service.AppError as e:
             with _lock:
                 job.update(state="error", error={"status": e.status, "message": e.message, **e.detail},
-                           finished=time.time())
+                           finished=time.time(), upload=None)
         except Exception:  # never let one question stop the queue
             service._log({"event": "error", "ref": job["id"], "kind": "unexpected"})
             with _lock:
                 job.update(state="error", error={"status": 500, "message": "Something went wrong on the server. Please try again."},
-                           finished=time.time())
+                           finished=time.time(), upload=None)
 
 
-def submit(paper_id, question, mode):
+def submit(paper_id, question, mode, upload=None):
     global _worker
-    service.build_job(paper_id, question, mode)  # validate before queueing (paper, mode, verification)
+    service.build_job(paper_id, question, mode, upload)  # validate before queueing (paper, mode, verification)
     with _lock:
         _cleanup()
         if len(_pending) >= MAX_QUEUED:
             raise service.AppError(503, "PaperLens is very busy right now. Please try again in a few minutes.")
         job = {"id": uuid.uuid4().hex, "state": "queued", "paper_id": paper_id, "question": question,
-               "mode": mode, "info": {}, "created": time.time()}
+               "mode": mode, "upload": upload, "info": {}, "created": time.time()}
         _jobs[job["id"]] = job
         _pending.append(job["id"])
         if _worker is None:

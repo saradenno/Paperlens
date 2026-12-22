@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { AlertTriangle, ArrowUp, ArrowUpRight, BookOpen, Check, ChevronDown, ChevronRight, CircleHelp, Clock3, Columns2, Copy, Download, FileText, FlaskConical, FolderOpen, History, Info, KeyRound, Leaf, Library, Loader2, MessageSquare, Plus, Settings2, ShieldCheck, Sparkles, ThumbsDown, ThumbsUp, X } from 'lucide-react';
+import { AlertTriangle, ArrowUp, ArrowUpRight, BookOpen, Check, ChevronDown, ChevronRight, CircleHelp, Clock3, Columns2, Copy, Download, FileText, FlaskConical, FolderOpen, History, Info, KeyRound, Leaf, Library, Loader2, MessageSquare, Plus, Settings2, ShieldCheck, Sparkles, ThumbsDown, ThumbsUp, Upload, X } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { answerParts, citationIds, collapsedByDefault, missingDisplay, orderedPassages, passagesToggleLabel, readableMath, unknownCitations, waitingText, type Passage } from '@/lib/answer';
 import { api, ApiError, type Info as AppInfo, type Paper, type JobStatus, type RunRecord } from '@/lib/api';
 import { exportStore, loadStore, saveStore, type Entry, type Store } from '@/lib/records';
 import { ALL, MAX_NAME, addPaper, createSpace, entriesIn, papersIn, removePaper, spaceName } from '@/lib/spaces';
+import { STORAGE_LIMIT, newUploadId, pageLabel, storeSize, toPaper, unusedUploads, uploadPayload, type UploadedPaper } from '@/lib/uploads';
 
 const CATEGORIES: [string, string][] = [
   ['wrong', 'Wrong'], ['not_supported', 'Not supported by the passages'],
@@ -51,9 +52,14 @@ export default function App() {
   const [spaceForm, setSpaceForm] = useState({ name: '', description: '' });
   const [paperToAdd, setPaperToAdd] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
+  // Uploading one scientific-paper PDF (app v1.4).
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState('');
+  const [storageFull, setStorageFull] = useState(false);
   const composer = useRef<HTMLTextAreaElement>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
 
-  useEffect(() => { saveStore(store); }, [store]);
+  useEffect(() => { setStorageFull(!saveStore(store)); }, [store]);
 
   // Wake the free server and read the data notice before anything else.
   useEffect(() => {
@@ -79,7 +85,10 @@ export default function App() {
   }, [code, waking]);
 
   const space = store.spaces.find((x) => x.id === spaceId);
-  const spacePapers = papersIn(spaceId, store.spaces, papers);
+  // PeerQA papers and this browser's uploaded papers; "All PeerQA papers" shows PeerQA papers only.
+  const allPapers = useMemo(() => [...papers, ...store.uploads.map(toPaper)], [papers, store.uploads]);
+  const spacePapers = spaceId === ALL ? papers : papersIn(spaceId, store.spaces, allPapers);
+  const uploadFor = (id: string): UploadedPaper | undefined => store.uploads.find((u) => u.paper_id === id);
   // A space can only ask about its own papers; keep the selected paper inside the space.
   useEffect(() => {
     if (!papers.length) return;
@@ -112,7 +121,9 @@ export default function App() {
     const askedIn = spaceId, askedAbout = paper.paper_id;
     setBusy('rag'); setError(''); setNotice(''); setCompare(false); setCopied(false); setSelectedPassage('');
     try {
-      const record = await api.ask(code, askedAbout, q, 'rag', setWaiting);
+      const up = paper.uploaded ? uploadFor(askedAbout) : undefined;
+      if (paper.uploaded && !up) throw new Error('This uploaded paper is no longer in this browser. Please upload it again.');
+      const record = await api.ask(code, askedAbout, q, 'rag', setWaiting, up ? uploadPayload(up) : undefined);
       const e: Entry = { id: record.run_id, paper_id: askedAbout, ...(askedIn ? { space_id: askedIn } : {}), question: q, rag: record };
       setStore((s) => ({ ...s, entries: [e, ...s.entries] }));
       setCurrentId(e.id); setInput('');
@@ -128,7 +139,10 @@ export default function App() {
     if (entry.baseline) return;
     setBusy('baseline'); setError('');
     try {
-      const record = await api.ask(code, entry.paper_id, entry.question, 'baseline', setWaiting);
+      const fromUpload = entry.rag?.source === 'upload';
+      const up = fromUpload ? uploadFor(entry.paper_id) : undefined;
+      if (fromUpload && !up) throw new Error('This uploaded paper is no longer in this browser, so the no-passages answer cannot be made.');
+      const record = await api.ask(code, entry.paper_id, entry.question, 'baseline', setWaiting, up ? uploadPayload(up) : undefined);
       updateEntry(entry.id, { baseline: record });
     } catch (err) {
       setError((err as Error).message); setCompare(false);
@@ -142,6 +156,37 @@ export default function App() {
       setNotice(`${rating === 'helpful' ? 'Helpful' : 'Problem'} feedback saved for ${run.run_id} (${run.mode === 'rag' ? 'RAG' : 'baseline'}).`);
     } catch (err) { setError((err as Error).message); }
     setModal(''); setComment(''); setCategory('');
+  }
+
+  async function uploadPdf(file: File, toSpace: string) {
+    setUploadError('');
+    const maxMb = info?.upload_limits?.max_mb ?? 15;
+    if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') { setUploadError('Please choose a PDF file.'); return; }
+    if (file.size > maxMb * 1024 * 1024) { setUploadError(`This PDF is larger than ${maxMb} MB.`); return; }
+    setUploading(true);
+    try {
+      const r = await api.upload(code, file);
+      const u: UploadedPaper = { paper_id: newUploadId(), title: r.title, filename: file.name, pages: r.pages,
+        extraction_version: r.extraction_version, uploaded_utc: new Date().toISOString(), passages: r.passages };
+      const next = { ...store, uploads: [...store.uploads, u], spaces: addPaper(store.spaces, toSpace, u.paper_id) };
+      if (storeSize(next) > STORAGE_LIMIT) { setUploadError('This browser has no room for another uploaded paper. Remove an uploaded paper from a space first.'); return; }
+      setStore(next);
+      if (toSpace === spaceId) { setPaperId(u.paper_id); setCurrentId(''); }
+    } catch (err) {
+      setUploadError(`The paper was not uploaded. ${(err as Error).message}`);
+    } finally {
+      setUploading(false);
+      if (fileInput.current) fileInput.current.value = '';
+    }
+  }
+
+  /** Removes a paper from a space; an uploaded paper no space uses any more is removed from this browser. */
+  function removeFromSpace(spaceToChange: string, id: string) {
+    setStore((st) => {
+      const next = { ...st, spaces: removePaper(st.spaces, spaceToChange, id) };
+      const unused = unusedUploads(next);
+      return { ...next, uploads: next.uploads.filter((u) => !unused.includes(u.paper_id)) };
+    });
   }
 
   function openSpace(id: string) {
@@ -163,7 +208,11 @@ export default function App() {
 
   function deleteSpace(id: string) {
     // The space goes; its questions stay in the records (shown as "Deleted space"), so nothing is lost before export.
-    setStore((st) => ({ ...st, spaces: st.spaces.filter((x) => x.id !== id) }));
+    setStore((st) => {
+      const next = { ...st, spaces: st.spaces.filter((x) => x.id !== id) };
+      const unused = unusedUploads(next);
+      return { ...next, uploads: next.uploads.filter((u) => !unused.includes(u.paper_id)) };
+    });
     if (spaceId === id) openSpace(ALL);
     setLibraryId(null); setConfirmDelete(false);
   }
@@ -233,7 +282,7 @@ export default function App() {
       <div className="sidebar-bottom">
         <div className="little-note"><div className="note-icon"><Leaf size={18}/></div><strong>Check the passages.</strong><p>An answer with citations still<br/>needs a reader who checks them.</p></div>
         <button className="nav-item" onClick={() => setModal('guide')}><CircleHelp size={17}/>How PaperLens works<ArrowUpRight size={13}/></button>
-        <div className="profile"><div className="avatar">P</div><div><strong>Research prototype</strong><span>pipeline {info?.pipeline ?? 'v1'} · {info?.app ?? 'app v1.3'}</span></div><button aria-label="Open settings and records" onClick={() => setModal('settings')}><Settings2 size={17}/></button></div>
+        <div className="profile"><div className="avatar">P</div><div><strong>Research prototype</strong><span>pipeline {info?.pipeline ?? 'v1'} · {info?.app ?? 'app v1.4'}</span></div><button aria-label="Open settings and records" onClick={() => setModal('settings')}><Settings2 size={17}/></button></div>
       </div>
     </aside>
     <div className="workspace">
@@ -246,12 +295,12 @@ export default function App() {
             {space && spacePapers.length === 0 ? <div className="space-empty"><FolderOpen size={32}/><h2>What will you explore here?</h2><p>Add papers to {space.name}, then ask about one of them. The questions you ask here stay in this space.</p><button className="subtle-button" onClick={() => openLibrary(space.id)}>Add your first paper<Plus size={14}/></button></div> : <>
             <div className="paper-selector"><div className="paper-symbol"><FileText size={20}/></div><div className="paper-select-content"><label id="paper-label">YOU’RE EXPLORING</label>
               <Select value={paperId} onValueChange={(v) => { setPaperId(v); setCurrentId(''); setCompare(false); setNotice(''); }}><SelectTrigger aria-labelledby="paper-label" className="paper-trigger"><SelectValue placeholder={busy === 'papers' ? 'Loading papers…' : 'Choose a paper'}/></SelectTrigger><SelectContent>{spacePapers.map((p) => <SelectItem key={p.paper_id} value={p.paper_id}>{p.title}</SelectItem>)}</SelectContent></Select>
-              <div className="paper-meta">PeerQA paper{paper && <><span>•</span>{paper.n_paragraphs} paragraphs</>}{space && <><span>•</span>{spacePapers.length} in this space</>}{paper?.article_only && <><span>•</span>Article passages only</>}</div></div></div>
+              <div className="paper-meta">{paper?.uploaded ? <><span className="upload-pill" data-testid="upload-pill">Uploaded paper · not evaluated</span>{paper.pages ? <><span>•</span>{paper.pages} pages</> : null}<span>•</span>{paper.n_paragraphs} passages</> : <>PeerQA paper{paper && <><span>•</span>{paper.n_paragraphs} paragraphs</>}</>}{space && <><span>•</span>{spacePapers.length} in this space</>}{paper?.article_only && <><span>•</span>Article passages only</>}</div></div></div>
 
             {entry && currentId !== '__new__' ? <>
               <div className="question-block"><div className="message-label"><span className="you-avatar">Y</span><strong>You</strong><span>{entry.id}</span></div><h2>{entry.question}</h2></div>
               {rag && <div className={`answer-pair ${compare ? 'comparing' : ''}`}>
-                <article className="answer-card"><div className="answer-heading"><div className="assistant-symbol"><Sparkles size={18}/></div><strong>PaperLens</strong><span className="grounded-badge"><span/>With retrieved passages</span></div>
+                <article className="answer-card"><div className="answer-heading"><div className="assistant-symbol"><Sparkles size={18}/></div><strong>PaperLens</strong><span className="grounded-badge"><span/>With retrieved passages</span>{rag.source === 'upload' && <span className="upload-pill" data-testid="answer-upload-label" title="Uploaded papers have no checked reference answers. Check the answer against the passages and the paper.">Uploaded paper — not evaluated</span>}</div>
                   <div className="answer-body">{renderAnswer(answerText)}</div>
                   {unknown.map((id) => <p className="warning" key={id}><AlertTriangle size={13}/>{id} was cited but was not among the retrieved passages.</p>)}
                   {missing.show && <div className={`missing-box ${rag.missing_status === 'omitted' ? 'omitted' : ''}`} data-testid="missing-box"><Info size={16}/><div><strong>{missing.title}</strong><p>{readableMath(missing.body)}</p>{rag.missing_status === 'stated' && <p className="missing-scope">This describes the {retrieved.length} retrieved passages, not necessarily the whole paper.</p>}</div></div>}
@@ -260,7 +309,7 @@ export default function App() {
                     <button className="icon-button" aria-label="Copy raw answer" onClick={async () => { try { await navigator.clipboard.writeText(rag.answer_raw); setCopied(true); } catch { setModal('raw'); } }}>{copied ? <Check size={15}/> : <Copy size={15}/>}</button></div>
                   {feedbackControls(rag)}
                 </article>
-                {compare && <article className="baseline-card"><div className="baseline-label"><Columns2 size={16}/><strong>No-passages answer</strong><span>Baseline</span></div>
+                {compare && <article className="baseline-card"><div className="baseline-label"><Columns2 size={16}/><strong>No-passages answer</strong><span>Baseline</span>{entry.rag?.source === 'upload' && <span className="upload-pill">Uploaded paper — not evaluated</span>}</div>
                   <div className="baseline-warning"><Info size={14}/>Same model, given only the paper’s title and the question. No passages were supplied.</div>
                   {entry.baseline ? <><div className="answer-body">{readableMath(entry.baseline.answer_text).split(/\n\s*\n/).map((p, i) => <p key={i}>{p}</p>)}</div>{feedbackControls(entry.baseline)}</> : <p className="loading-line" role="status"><Loader2 size={14} className="spin"/>{waitingText(busy === 'baseline' ? waiting : null, 'baseline')}</p>}
                 </article>}
@@ -271,6 +320,7 @@ export default function App() {
 
             {busy === 'rag' && <p className="loading-line" role="status" data-testid="waiting-line"><Loader2 size={14} className="spin"/>{waitingText(waiting, 'rag')}</p>}
             {error && <p className="warning" role="alert"><AlertTriangle size={13}/>{error}</p>}
+            {storageFull && <p className="warning" role="alert"><AlertTriangle size={13}/>This browser could not save your records (its storage may be full). Export your records in Settings, then remove an uploaded paper.</p>}
             <form className="composer" onSubmit={(e) => { e.preventDefault(); ask(input); }}>
               <textarea ref={composer} aria-label="Ask a question about this paper" value={input} maxLength={600} onChange={(e) => setInput(e.target.value)} placeholder="What would you like to know about this paper?" onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(input); } }}/>
               <div><span><FileText size={13}/>Current paper<span>·</span>{info?.k ?? 10} retrieved passages</span><button aria-label="Send question" disabled={!input.trim() || Boolean(busy) || !paperId} type="submit"><ArrowUp size={19}/></button></div>
@@ -289,7 +339,7 @@ export default function App() {
             {passagesOpen && <>
               {retrieved.length > 0 && <div className="evidence-key"><span className="key-dot"/>Cited passages first<span className="rank-note">Then by retrieval rank</span></div>}
               <div className="passage-list" id="passage-list">{ordered.map((p) => <article id={`passage-${p.pid}`} key={`${runId}-${p.pid}`} data-pid={p.pid} className={`passage ${cited.includes(p.pid) ? 'cited' : ''} ${selectedPassage === p.pid ? 'selected-passage' : ''}`}>
-                <div className="passage-header"><span className="passage-id">{p.pid}</span><span>Rank {p.rank}</span>{cited.includes(p.pid) && <span className="cited-label"><Check size={11}/>Cited</span>}</div>
+                <div className="passage-header"><span className="passage-id">{p.pid}</span><span>Rank {p.rank}</span>{pageLabel(p.pages) && <span className="passage-page">{pageLabel(p.pages)}</span>}{cited.includes(p.pid) && <span className="cited-label"><Check size={11}/>Cited</span>}</div>
                 <h3>{p.heading || 'Paragraph'}</h3><p>{p.text}</p></article>)}
                 {retrieved.length === 0 && <p className="evidence-empty">Ask a question to see the passages retrieved for it.</p>}
               </div>
@@ -328,7 +378,7 @@ export default function App() {
           <div className="dialog-list">{papers.map((p) => <button key={p.paper_id} onClick={() => { openSpace(ALL); setPaperId(p.paper_id); }}><FileText size={16}/><span>{p.title}{p.article_only ? ' (article passages only)' : ''}</span><ChevronRight size={15}/></button>)}</div></> : (() => {
           const lib = store.spaces.find((x) => x.id === libraryId);
           if (!lib) return <p className="dialog-empty">This space no longer exists.</p>;
-          const inLib = papersIn(lib.id, store.spaces, papers);
+          const inLib = papersIn(lib.id, store.spaces, allPapers);
           const addable = papers.filter((p) => !lib.paper_ids.includes(p.paper_id));
           const questions = store.entries.filter((e) => e.space_id === lib.id).length;
           return <>
@@ -336,13 +386,20 @@ export default function App() {
             <div className="library-intro"><div><h3>{lib.description || 'Your own collection of papers and questions.'}</h3><p>{inLib.length} {inLib.length === 1 ? 'paper' : 'papers'} · {questions} {questions === 1 ? 'question' : 'questions'} asked in this space</p></div><button className="primary-button" onClick={() => openSpace(lib.id)}>Ask in this space<MessageSquare size={15}/></button></div>
             <div className="space-library-layout"><section>
               <h3 className="space-section-heading">Papers in this space</h3>
-              {inLib.length ? inLib.map((p) => <div className="space-paper-row" key={p.paper_id}><FileText size={21}/><div><strong>{p.title}</strong><small>PeerQA paper · {p.n_paragraphs} paragraphs</small></div><button className="row-remove" aria-label={`Remove ${p.title} from ${lib.name}`} onClick={() => setStore((st) => ({ ...st, spaces: removePaper(st.spaces, lib.id, p.paper_id) }))}><X size={14}/></button></div>)
-                : <div className="library-empty"><BookOpen size={30}/><h3>A fresh shelf, just for you.</h3><p>Add papers from the PeerQA library below.</p></div>}
+              {inLib.length ? inLib.map((p) => <div className="space-paper-row" key={p.paper_id}><FileText size={21}/><div><strong>{p.title}</strong><small>{p.uploaded ? `Uploaded paper · not evaluated · ${p.pages ? `${p.pages} pages · ` : ''}${p.n_paragraphs} passages` : `PeerQA paper · ${p.n_paragraphs} paragraphs`}</small></div><button className="row-remove" aria-label={`Remove ${p.title} from ${lib.name}`} onClick={() => removeFromSpace(lib.id, p.paper_id)}><X size={14}/></button></div>)
+                : <div className="library-empty"><BookOpen size={30}/><h3>A fresh shelf, just for you.</h3><p>Add papers from the PeerQA library below, or upload a scientific paper of your own.</p></div>}
               {addable.length > 0 && <form className="add-paper-form" onSubmit={(e) => { e.preventDefault(); if (!paperToAdd) return; setStore((st) => ({ ...st, spaces: addPaper(st.spaces, lib.id, paperToAdd) })); setPaperToAdd(''); }}>
                 <label className="field-label" id="add-paper-label">Add a PeerQA paper</label>
                 <div><Select value={paperToAdd} onValueChange={setPaperToAdd}><SelectTrigger aria-labelledby="add-paper-label" className="space-input"><SelectValue placeholder="Choose a paper"/></SelectTrigger><SelectContent>{addable.map((p) => <SelectItem key={p.paper_id} value={p.paper_id}>{p.title}</SelectItem>)}</SelectContent></Select>
-                <button className="primary-button" type="submit" disabled={!paperToAdd}>Add paper<Plus size={14}/></button></div>
-                <p>For now a space holds PeerQA papers. Uploading one scientific paper of your own is planned for a later version.</p></form>}
+                <button className="primary-button" type="submit" disabled={!paperToAdd}>Add paper<Plus size={14}/></button></div></form>}
+              <div className="upload-section" data-testid="upload-section">
+                <h3 className="space-section-heading">Upload a scientific paper (PDF)</h3>
+                <p className="upload-note">{info?.upload_notice ?? 'Uploads are meant for scientific papers; PaperLens does not check what you upload. Your PDF is processed temporarily on the server and is not stored there. The extracted text is kept in this browser.'}</p>
+                <p className="upload-note">One text-based PDF at a time, up to {info?.upload_limits?.max_mb ?? 15} MB and {info?.upload_limits?.max_pages ?? 40} pages. Scanned PDFs cannot be read.</p>
+                <input ref={fileInput} id="upload-file" type="file" accept="application/pdf,.pdf" className="visually-hidden" aria-label="Choose a PDF to upload" onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadPdf(f, lib.id); }}/>
+                <button className="primary-button" type="button" disabled={uploading} onClick={() => fileInput.current?.click()}>{uploading ? <><Loader2 size={14} className="spin"/>Reading the PDF…</> : <><Upload size={14}/>Choose a PDF</>}</button>
+                {uploadError && <p className="warning" role="alert" data-testid="upload-error"><AlertTriangle size={13}/>{uploadError}</p>}
+              </div>
               <div className="space-danger">{confirmDelete ? <><p>Delete “{lib.name}”? Its {questions} {questions === 1 ? 'question stays' : 'questions stay'} in your records and in the export.</p><div><button className="danger-button" onClick={() => deleteSpace(lib.id)}>Delete space</button><button className="subtle-button" onClick={() => setConfirmDelete(false)}>Keep it</button></div></> : <button className="subtle-button" onClick={() => setConfirmDelete(true)}>Delete this space</button>}</div>
             </section>
             <aside className="space-how"><Sparkles size={23}/><h3>One subject. Your papers.</h3><p>The papers and questions for one subject live together in this space.</p><div><span>01</span>Collect relevant papers</div><div><span>02</span>Ask about one paper at a time</div><div><span>03</span>Check the retrieved passages</div><p>Each answer still uses only the paper you chose; nothing comes from your other spaces.</p></aside></div>
@@ -350,10 +407,10 @@ export default function App() {
         })()}
       </div>}
       {modal === 'history' && <div className="dialog-list">{store.entries.length === 0 && <p className="dialog-empty">No runs yet.</p>}{store.entries.map((e) => { const gone = Boolean(e.space_id) && !store.spaces.some((x) => x.id === e.space_id); return <button key={e.id} disabled={gone} onClick={() => { setSpaceId(e.space_id ?? ALL); setPaperId(e.paper_id); setCurrentId(e.id); setCompare(false); setModal(''); }}><MessageSquare size={16}/><span>{e.id} · {e.question}<small className="run-space">{spaceName(e.space_id, store.spaces)}{gone ? ' · kept in your records and the export' : ''}</small></span><ChevronRight size={15}/></button>; })}</div>}
-      {modal === 'guide' && <div className="guide-content"><h3>1. Choose a paper and ask a question</h3><p>PaperLens finds the 10 paragraphs of the paper that best match your question (BM25 retrieval) and asks a language model to answer only from them.</p><h3>2. Follow the citations</h3><p>Click a paragraph ID to highlight it. Cited paragraphs come first; the others keep their retrieval rank. A citation shows where to look; check whether the paragraph really supports the claim. A red ID was not among the retrieved paragraphs.</p><h3>3. Look at what is missing</h3><p>If the retrieved paragraphs do not contain part of the answer, PaperLens says so. That describes these paragraphs, not the whole paper. In that case the retrieved-passages section starts collapsed; open it to inspect all passages, or click a citation to jump to one.</p><h3>4. Compare and give feedback</h3><p>The no-passages answer comes from the same model with only the title and the question. Feedback is linked to each answer’s run ID. Each question is answered on its own; earlier questions are not sent.</p></div>}
-      {modal === 'privacy' && <div className="guide-content"><p>{info?.notice}</p><p>The access code limits the app to invited testers, so the free model allowance is not used up by others.</p></div>}
-      {modal === 'settings' && <div className="settings-list"><div><span>Model</span><strong>{info?.model}</strong></div><div><span>Retrieved passages</span><strong>{info?.k}</strong></div><div><span>Version</span><strong>pipeline {info?.pipeline}, {info?.app}</strong></div><div><span>Pipeline files verified</span><strong>{info?.verified ? 'Yes' : 'No'}</strong></div><div><span>Records in this browser</span><strong>{store.entries.length} questions, {store.feedback.length} feedback, {store.spaces.length} spaces</strong></div>
-        <button className="primary-button" onClick={() => exportStore(store, info?.app ?? 'app v1.3')}><Download size={15}/>Export records (JSON)</button>
+      {modal === 'guide' && <div className="guide-content"><h3>1. Choose a paper and ask a question</h3><p>PaperLens finds the 10 paragraphs of the paper that best match your question (BM25 retrieval) and asks a language model to answer only from them.</p><h3>2. Follow the citations</h3><p>Click a paragraph ID to highlight it. Cited paragraphs come first; the others keep their retrieval rank. A citation shows where to look; check whether the paragraph really supports the claim. A red ID was not among the retrieved paragraphs.</p><h3>3. Look at what is missing</h3><p>If the retrieved paragraphs do not contain part of the answer, PaperLens says so. That describes these paragraphs, not the whole paper. In that case the retrieved-passages section starts collapsed; open it to inspect all passages, or click a citation to jump to one.</p><h3>4. Compare and give feedback</h3><p>The no-passages answer comes from the same model with only the title and the question. Feedback is linked to each answer’s run ID. Each question is answered on its own; earlier questions are not sent.</p><h3>5. Upload a scientific paper</h3><p>In a subject space you can upload one text-based scientific-paper PDF. PaperLens extracts its text into numbered passages (with page numbers) and answers in the same way, from 10 retrieved passages. Extraction can damage formulas, symbols and tables, and answers about uploaded papers have not been evaluated, so check them against the passages and the paper.</p></div>}
+      {modal === 'privacy' && <div className="guide-content"><p>{info?.notice}</p>{info?.upload_notice && <><h3>Uploaded papers</h3><p>{info.upload_notice}</p></>}<p>The access code limits the app to invited testers, so the free model allowance is not used up by others.</p></div>}
+      {modal === 'settings' && <div className="settings-list"><div><span>Model</span><strong>{info?.model}</strong></div><div><span>Retrieved passages</span><strong>{info?.k}</strong></div><div><span>Version</span><strong>pipeline {info?.pipeline}, {info?.app}</strong></div><div><span>Pipeline files verified</span><strong>{info?.verified ? 'Yes' : 'No'}</strong></div><div><span>Records in this browser</span><strong>{store.entries.length} questions, {store.feedback.length} feedback, {store.spaces.length} spaces, {store.uploads.length} uploaded papers</strong></div>
+        <button className="primary-button" onClick={() => exportStore(store, info?.app ?? 'app v1.4')}><Download size={15}/>Export records (JSON)</button>
         <p>The researcher exports these records after each session; the server does not keep them.</p>
         <button className="subtle-button" onClick={() => { setCode(''); writeCode(''); setModal(''); }}>Sign out (forget the access code)</button></div>}
       {modal === 'run' && rag && <div className="settings-list"><div><span>Mode</span><strong>RAG{entry?.baseline ? ' + no-passages comparison' : ''}</strong></div><div><span>Version</span><strong>pipeline {rag.pipeline}, {rag.app}</strong></div><div><span>Finish</span><strong>{rag.finish_reason}</strong></div><div><span>Tokens (prompt / completion)</span><strong>{String(rag.usage?.prompt_tokens ?? '–')} / {String(rag.usage?.completion_tokens ?? '–')}</strong></div>

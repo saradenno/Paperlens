@@ -20,6 +20,7 @@ import hashlib
 import json
 import os
 import re
+from collections import OrderedDict
 import sys
 import time
 import uuid
@@ -30,7 +31,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 PIPELINE_DIR = HERE / "pipeline"
 DATA_DIR = Path(os.environ.get("PAPERLENS_DATA_DIR", HERE / "data")).resolve()
-APP_VERSION = "app v1.3"  # v1.1: passage display; v1.2: shared queue and rate-limit handling; v1.3: subject spaces (interface only). Pipeline v1 unchanged
+APP_VERSION = "app v1.4"  # v1.1: passage display; v1.2: shared queue and rate-limit handling; v1.3: subject spaces (interface only). Pipeline v1 unchanged
 
 # Fingerprints from Config/v1/manifest.json (frozen on 19 December 2026, run 20261219-104355).
 V1_SHA256 = {
@@ -95,18 +96,48 @@ class AppError(Exception):
         self.status, self.message, self.detail = status, message, detail or {}
 
 
-def build_job(paper_id, question, mode):
-    """Retrieval and the exact request body, as answer_dev.build_jobs makes them."""
+UPLOAD_LIMITS = {"title": 300, "passages": 3000, "passage_chars": 6000}
+
+
+def uploaded_paper(upload):
+    """An uploaded paper as the browser sends it with each question: the title and the passages
+    that upload.py (extraction version B) returned. Nothing is stored on the server. The passages
+    are turned into the same paragraph structure that the unchanged v1 BM25Retriever uses."""
+    title = str(upload.get("title") or "").strip()[:UPLOAD_LIMITS["title"]]
+    passages = upload.get("passages") or []
+    if not title or not passages or len(passages) > UPLOAD_LIMITS["passages"]:
+        raise AppError(422, "The uploaded paper is missing or too large. Please upload it again.")
+    paras = OrderedDict()
+    for p in passages:
+        try:
+            pid, text = int(p["pid"]), str(p["text"])
+        except (KeyError, TypeError, ValueError):
+            raise AppError(422, "The uploaded paper could not be read. Please upload it again.")
+        if pid in paras or not 0 < pid <= UPLOAD_LIMITS["passages"] or len(text) > UPLOAD_LIMITS["passage_chars"]:
+            raise AppError(422, "The uploaded paper could not be read. Please upload it again.")
+        pages = p.get("pages") or ([p["page"]] if p.get("page") else [])
+        paras[pid] = {"type": "paragraph", "heading": None, "text": text,
+                      "pages": [int(x) for x in pages][:20]}
+    return title, paras
+
+
+def build_job(paper_id, question, mode, upload=None):
+    """Retrieval and the exact request body, as answer_dev.build_jobs makes them. For an
+    uploaded paper (upload given) the same BM25Retriever, k, prompt and settings are used."""
     if not VERIFICATION["verified"]:
         raise AppError(503, "The app's pipeline files do not match my evaluated v1 configuration.")
-    if paper_id not in _paper_ids():
+    if upload is None and paper_id not in _paper_ids():
         raise AppError(404, "Unknown paper.")
     question = (question or "").strip()
     if not 3 <= len(question) <= 600:
         raise AppError(422, "Please ask a question of 3 to 600 characters.")
     if mode not in ("rag", "baseline"):
         raise AppError(422, "Mode must be 'rag' or 'baseline'.")
-    title, paras, retriever = _paper(paper_id)
+    if upload is None:
+        title, paras, retriever = _paper(paper_id)
+    else:
+        title, paras = uploaded_paper(upload)
+        retriever = rag_core.BM25Retriever(paras)
     if mode == "rag":
         passages = retriever.retrieve(question, SETTINGS["k"])
         prompt = rag_core.build_rag_prompt(title, question, passages)
@@ -114,8 +145,11 @@ def build_job(paper_id, question, mode):
         passages = []
         prompt = rag_core.build_baseline_prompt(title, question)
     retrieved = [{"pid": f"P{p['pid']}", "rank": i + 1, "score": p["score"],
-                  "heading": paras[p["pid"]].get("heading"), "text": p["text"]} for i, p in enumerate(passages)]
+                  "heading": paras[p["pid"]].get("heading"), "text": p["text"],
+                  **({"pages": paras[p["pid"]]["pages"]} if upload is not None else {})}
+                 for i, p in enumerate(passages)]
     return {"paper_id": paper_id, "title": title, "question": question, "mode": mode,
+            "source": "upload" if upload is not None else "peerqa",
             "retrieved": retrieved, "request_body": request_body(prompt)}
 
 
@@ -200,9 +234,11 @@ def _readable_wait(seconds):
     return f"about {round(seconds / 3600)} hours"
 
 
-def ask(paper_id, question, mode, on_status=None, run_ref=None):
-    """Answer one question with the frozen request. on_status(state, info) reports waiting."""
-    job = build_job(paper_id, question, mode)
+def ask(paper_id, question, mode, on_status=None, run_ref=None, upload=None):
+    """Answer one question with the frozen request. on_status(state, info) reports waiting.
+    upload: an uploaded paper sent by the browser (see uploaded_paper); its answers are
+    labelled as not evaluated."""
+    job = build_job(paper_id, question, mode, upload)
     body = job["request_body"]
     attempts, rate_events, waited = [], [], 0.0
     while True:
@@ -255,13 +291,17 @@ def ask(paper_id, question, mode, on_status=None, run_ref=None):
         "saved_utc": now.isoformat(timespec="seconds"), "app": APP_VERSION, "pipeline": "v1",
         "pipeline_verified": VERIFICATION["verified"], "settings": SETTINGS,
         **{k: job[k] for k in ("paper_id", "title", "question", "mode", "retrieved", "request_body")},
+        "source": job["source"],
+        "evaluated": job["source"] == "peerqa",
+        **({"upload": {"extraction_version": str(upload.get("extraction_version") or ""),
+                       "n_passages": len(upload.get("passages") or [])}} if upload is not None else {}),
         "http_status": last.get("http_status"), "finish_reason": choice.get("finish_reason"),
         "usage": resp.get("usage"), "model_returned": resp.get("model"),
         "attempts": [{k: v for k, v in a.items() if k not in ("response", "response_text")} for a in attempts],
         "rate_limit_events": rate_events,
         "answer_raw": raw, "citations": cites, **reading,
     }
-    _log({"event": "answer", "run_id": record["run_id"], "paper_id": paper_id, "mode": mode,
+    _log({"event": "answer", "run_id": record["run_id"], "paper_id": paper_id, "source": job["source"], "mode": mode,
           "retrieved_ids": [p["pid"] for p in job["retrieved"]], "retries": len(rate_events),
           "finish_reason": record["finish_reason"], "usage": record["usage"]})
     return record
