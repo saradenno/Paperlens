@@ -6,7 +6,7 @@ answer_dev.py, unchanged. At start-up their SHA-256 fingerprints are compared wi
 manifest values below; if they differ, PeerQA questions are refused, so the app never
 claims to use my evaluated setup when it does not.
 
-What this adds around the pipeline (app v1.0, not part of v1):
+What this adds around the pipeline (app v1.x, not part of v1):
   - reading the "What's missing" line for display (explicit "nothing", stated, omitted);
   - per-passage citation flags for display;
   - one retry after a short Groq rate-limit wait;
@@ -28,7 +28,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 PIPELINE_DIR = HERE / "pipeline"
 DATA_DIR = Path(os.environ.get("PAPERLENS_DATA_DIR", HERE / "data")).resolve()
-APP_VERSION = "app v1.0"
+APP_VERSION = "app v1.1"  # v1.1: interface revision only (passage display); pipeline v1 unchanged
 
 # Fingerprints from Config/v1/manifest.json (frozen on 19 December 2026, run 20261219-104355).
 V1_SHA256 = {
@@ -182,6 +182,7 @@ def ask(paper_id, question, mode, max_wait_s=20):
         "answer_raw": raw, "citations": cites, **reading,
     }
     _log({"event": "answer", "run_id": record["run_id"], "paper_id": paper_id, "mode": mode,
+          "retrieved_ids": [p["pid"] for p in job["retrieved"]],
           "finish_reason": record["finish_reason"], "usage": record["usage"]})
     return record
 

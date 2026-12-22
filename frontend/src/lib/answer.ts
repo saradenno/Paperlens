@@ -51,9 +51,21 @@ export function readableMath(text: string): string {
     .replace(/ {2,}/g, ' ');
 }
 
-/** What the "What's missing" display shows for each state. */
+/** What the "What's missing" display shows for each state. 'nothing' shows no box;
+ *  'omitted' (no line at all) is a distinct state and is never shown as "nothing missing". */
 export function missingDisplay(status: MissingStatus, text: string | null): { show: boolean; title: string; body: string } {
   if (status === 'stated') return { show: true, title: 'What the retrieved passages don’t contain', body: text ?? '' };
-  if (status === 'omitted') return { show: true, title: 'Missing information not stated', body: 'The answer did not say whether anything is missing. Check the passages yourself.' };
+  if (status === 'omitted') return { show: true, title: 'What’s missing: not specified by the model', body: 'The answer did not say whether the retrieved passages lack any of the information. Check the passages yourself.' };
   return { show: false, title: '', body: '' };
+}
+
+/** The retrieved-passages section starts collapsed only when the answer itself names missing
+ *  information. No model call or relevance score is used; 'omitted' and 'nothing' stay open. */
+export function collapsedByDefault(status: MissingStatus): boolean {
+  return status === 'stated';
+}
+
+export function passagesToggleLabel(count: number, open: boolean): string {
+  if (open) return 'Hide the retrieved passages';
+  return `View the ${count} retrieved passage${count === 1 ? '' : 's'}`;
 }

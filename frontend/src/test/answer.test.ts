@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { answerParts, citationIds, missingDisplay, orderedPassages, readableMath, unknownCitations } from '../lib/answer';
+import { answerParts, citationIds, collapsedByDefault, missingDisplay, orderedPassages, passagesToggleLabel, readableMath, unknownCitations } from '../lib/answer';
 
 const passages = [
   { pid: 'P2', rank: 1, heading: null, text: 'a' },
@@ -34,6 +34,21 @@ describe('display helpers', () => {
   it('hides an explicit "nothing missing", shows stated and omitted lines differently', () => {
     expect(missingDisplay('nothing', 'Nothing - the passages answer the question.').show).toBe(false);
     expect(missingDisplay('stated', 'The average word count.')).toMatchObject({ show: true, body: 'The average word count.' });
-    expect(missingDisplay('omitted', null).title).toBe('Missing information not stated');
+    expect(missingDisplay('omitted', null).title).toBe('What’s missing: not specified by the model');
+    expect(missingDisplay('omitted', null).body).not.toMatch(/nothing/i);
+  });
+});
+
+describe('retrieved-passages section', () => {
+  it('collapses by default only when the answer names missing information', () => {
+    expect(collapsedByDefault('stated')).toBe(true);
+    expect(collapsedByDefault('nothing')).toBe(false);
+    expect(collapsedByDefault('omitted')).toBe(false);
+    expect(collapsedByDefault(null)).toBe(false);
+  });
+  it('uses the actual passage count in the control', () => {
+    expect(passagesToggleLabel(10, false)).toBe('View the 10 retrieved passages');
+    expect(passagesToggleLabel(1, false)).toBe('View the 1 retrieved passage');
+    expect(passagesToggleLabel(7, true)).toBe('Hide the retrieved passages');
   });
 });

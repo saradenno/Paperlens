@@ -1,0 +1,133 @@
+{
+ "app": "app v1.1",
+ "checks": [
+  {
+   "check": "heading renamed",
+   "passed": true
+  },
+  {
+   "check": "explanation shown",
+   "passed": true
+  },
+  {
+   "check": "R1 shows its own 10 passages (record = DOM, ids and text)",
+   "passed": true
+  },
+  {
+   "check": "R1 record ids = direct BM25 for R1",
+   "passed": true
+  },
+  {
+   "check": "R1 panel labelled with its run id",
+   "passed": true
+  },
+  {
+   "check": "R1 (nothing missing): no toggle, no missing box",
+   "passed": true
+  },
+  {
+   "check": "pending note names the previous run while loading",
+   "passed": true
+  },
+  {
+   "check": "R2 collapsed by default (no passages in DOM)",
+   "passed": true
+  },
+  {
+   "check": "R2 control uses actual count",
+   "passed": true
+  },
+  {
+   "check": "R2 panel labelled with R2 run id",
+   "passed": true
+  },
+  {
+   "check": "R2 missing box scoped to retrieved passages",
+   "passed": true
+  },
+  {
+   "check": "R2 record keeps all 10 passages",
+   "passed": true
+  },
+  {
+   "check": "expanding shows R2 own passages",
+   "passed": true
+  },
+  {
+   "check": "R1 and R2 retrieval really differ",
+   "passed": true
+  },
+  {
+   "check": "collapsing again hides passages",
+   "passed": true
+  },
+  {
+   "check": "expand/collapse made no model request",
+   "passed": true
+  },
+  {
+   "check": "R3 collapsed",
+   "passed": true
+  },
+  {
+   "check": "citation click expands section and selects P72 (rank 3)",
+   "passed": true
+  },
+  {
+   "check": "citation click made no model request",
+   "passed": true
+  },
+  {
+   "check": "omitted line -> \"not specified by the model\", not \"nothing\"",
+   "passed": true
+  },
+  {
+   "check": "omitted stays open with own passages",
+   "passed": true
+  },
+  {
+   "check": "after New question: no earlier passages or label",
+   "passed": true
+  },
+  {
+   "check": "failed request in new state: no passages shown",
+   "passed": true
+  },
+  {
+   "check": "reopening R1 from history shows R1 passages",
+   "passed": true
+  },
+  {
+   "check": "failed request while viewing R1: panel still R1, labelled",
+   "passed": true
+  },
+  {
+   "check": "reopening R2 keeps it collapsed with R2 label",
+   "passed": true
+  },
+  {
+   "check": "switching paper: no passages from the other paper",
+   "passed": true
+  },
+  {
+   "check": "switching back shows the latest answer of this paper with its own passages",
+   "passed": true
+  },
+  {
+   "check": "export keeps all 10 passages for the collapsed R2",
+   "passed": true
+  },
+  {
+   "check": "export app version",
+   "passed": true
+  },
+  {
+   "check": "no page errors",
+   "passed": true
+  },
+  {
+   "check": "server event log now records retrieved ids",
+   "passed": true
+  }
+ ]
+}

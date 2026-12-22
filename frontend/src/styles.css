@@ -212,3 +212,12 @@ button:focus-visible, textarea:focus-visible { outline: 2px solid var(--primary)
 .evidence-empty, .dialog-empty { font-size: 12px; color: var(--muted-foreground); padding: 14px 4px; }
 .empty-state p { margin-top: 10px; font-size: 13px; line-height: 1.7; color: var(--muted-foreground); }
 .citation.invalid { color: var(--destructive); border-color: var(--destructive); }
+.panel-run { font-size: 9px; color: var(--muted-foreground); margin: -8px 0 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.panel-run .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 8.5px; color: var(--foreground); }
+.panel-pending { display: flex; gap: 6px; align-items: flex-start; font-size: 9px; line-height: 1.6; color: var(--primary); background: var(--accent); border-radius: 6px; padding: 8px 10px; margin: 0 0 12px; }
+.panel-pending svg { flex-shrink: 0; margin-top: 2px; }
+.passages-toggle { border-top: 1px solid var(--border); padding: 12px 0 14px; }
+.passages-toggle p { font-size: 10px; line-height: 1.7; color: var(--muted-foreground); margin-bottom: 10px; }
+.passages-toggle .subtle-button { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; color: var(--primary); border: 1px solid var(--evidence-border); background: var(--accent); border-radius: 6px; padding: 7px 10px; }
+.passages-toggle .flip { transform: rotate(180deg); }
+.missing-box .missing-scope { font-size: 9px; font-style: italic; margin-top: 6px; }
