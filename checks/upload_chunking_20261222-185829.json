@@ -1,0 +1,1362 @@
+{
+ "experiment": "Upload experiment 1",
+ "run_at": "2026-12-22T18:58:24",
+ "baseline_tag": "upload-extraction-baseline",
+ "retrieval": "v1 BM25Retriever, k = 10 (unchanged)",
+ "extraction": {
+  "gong": {
+   "A": {
+    "title_found": "www.nature.com/scientificreports",
+    "title_correct": false,
+    "passages": 207,
+    "prose_passages_ending_mid_sentence": 84,
+    "share_ending_mid_sentence": 0.406,
+    "leftover_header_footer_hits": {
+     "Scientific Reports \\|": 14,
+     "doi\\.org/10\\.1038/s41598-025-27067-w": 14,
+     "www\\.nature\\.com/scientificreports": 0
+    },
+    "passages_flagged_glyph_codes": 0,
+    "passages_with_glyph_codes_in_text": 0,
+    "verified_excerpts": {
+     "U1 p7-8": {
+      "intact_in_one_passage": false,
+      "best_single_passage_share": 0.812
+     },
+     "U2 p4": {
+      "intact_in_one_passage": true,
+      "best_single_passage_share": 0.962
+     },
+     "U3 p1": {
+      "intact_in_one_passage": true,
+      "best_single_passage_share": 1.0
+     }
+    },
+    "report": {
+     "pages": 14,
+     "paragraphs": 207,
+     "removed": {
+      "page number": 14,
+      "repeated header or footer": 13
+     },
+     "median_chars": 168,
+     "max_chars": 982
+    }
+   },
+   "B": {
+    "title_found": "A changepoint approach to automated estimation of soil moisture drydown parameters from time series data",
+    "title_correct": true,
+    "passages": 187,
+    "prose_passages_ending_mid_sentence": 44,
+    "share_ending_mid_sentence": 0.31,
+    "leftover_header_footer_hits": {
+     "Scientific Reports \\|": 0,
+     "doi\\.org/10\\.1038/s41598-025-27067-w": 1,
+     "www\\.nature\\.com/scientificreports": 0
+    },
+    "passages_flagged_glyph_codes": 0,
+    "passages_with_glyph_codes_in_text": 0,
+    "verified_excerpts": {
+     "U1 p7-8": {
+      "intact_in_one_passage": true,
+      "best_single_passage_share": 1.0
+     },
+     "U2 p4": {
+      "intact_in_one_passage": true,
+      "best_single_passage_share": 0.962
+     },
+     "U3 p1": {
+      "intact_in_one_passage": true,
+      "best_single_passage_share": 1.0
+     }
+    },
+    "report": {
+     "extraction_version": "B",
+     "pages": 14,
+     "paragraphs": 187,
+     "removed": {
+      "repeated header or footer": 42,
+      "page number": 14,
+      "letter-spaced URL re-joined": 19
+     },
+     "passages_with_undecoded_glyph_codes": 0,
+     "median_chars": 162,
+     "max_chars": 982
+    }
+   },
+   "C": {
+    "title_found": "A changepoint approach to automated estimation of soil moisture drydown parameters from time series data",
+    "title_correct": true,
+    "passages": 187,
+    "prose_passages_ending_mid_sentence": 44,
+    "share_ending_mid_sentence": 0.31,
+    "leftover_header_footer_hits": {
+     "Scientific Reports \\|": 0,
+     "doi\\.org/10\\.1038/s41598-025-27067-w": 2,
+     "www\\.nature\\.com/scientificreports": 0
+    },
+    "passages_flagged_glyph_codes": 0,
+    "passages_with_glyph_codes_in_text": 0,
+    "verified_excerpts": {
+     "U1 p7-8": {
+      "intact_in_one_passage": true,
+      "best_single_passage_share": 1.0
+     },
+     "U2 p4": {
+      "intact_in_one_passage": true,
+      "best_single_passage_share": 0.962
+     },
+     "U3 p1": {
+      "intact_in_one_passage": true,
+      "best_single_passage_share": 1.0
+     }
+    },
+    "report": {
+     "extraction_version": "B",
+     "pages": 14,
+     "paragraphs": 187,
+     "removed": {
+      "repeated header or footer": 42,
+      "page number": 14,
+      "letter-spaced URL re-joined": 19
+     },
+     "passages_with_undecoded_glyph_codes": 0,
+     "median_chars": 162,
+     "max_chars": 982
+    },
+    "passages_with_overlap": 99,
+    "overlap_chars_total": 12842
+   }
+  },
+  "soric": {
+   "A": {
+    "title_found": "Benchmarking Table Extraction from Heterogeneous Scientific PDF Documents",
+    "title_correct": true,
+    "passages": 229,
+    "prose_passages_ending_mid_sentence": 97,
+    "share_ending_mid_sentence": 0.424,
+    "leftover_header_footer_hits": {
+     "KDD ’26, August 09–13, 2026, Jeju Island": 10,
+     "\\bSoric et al\\.$|\\bSoric et al\\. [a-z]": 5
+    },
+    "passages_flagged_glyph_codes": 0,
+    "passages_with_glyph_codes_in_text": 7,
+    "verified_excerpts": {
+     "U4 p8-9": {
+      "intact_in_one_passage": false,
+      "best_single_passage_share": 0.779
+     },
+     "U5 p5": {
+      "intact_in_one_passage": true,
+      "best_single_passage_share": 1.0
+     },
+     "U6 p3": {
+      "intact_in_one_passage": true,
+      "best_single_passage_share": 1.0
+     }
+    },
+    "report": {
+     "pages": 11,
+     "paragraphs": 229,
+     "removed": {},
+     "median_chars": 238,
+     "max_chars": 1000
+    }
+   },
+   "B": {
+    "title_found": "Benchmarking Table Extraction from Heterogeneous Scientific PDF Documents",
+    "title_correct": true,
+    "passages": 208,
+    "prose_passages_ending_mid_sentence": 45,
+    "share_ending_mid_sentence": 0.263,
+    "leftover_header_footer_hits": {
+     "KDD ’26, August 09–13, 2026, Jeju Island": 0,
+     "\\bSoric et al\\.$|\\bSoric et al\\. [a-z]": 0
+    },
+    "passages_flagged_glyph_codes": 6,
+    "passages_with_glyph_codes_in_text": 6,
+    "verified_excerpts": {
+     "U4 p8-9": {
+      "intact_in_one_passage": true,
+      "best_single_passage_share": 1.0
+     },
+     "U5 p5": {
+      "intact_in_one_passage": true,
+      "best_single_passage_share": 1.0
+     },
+     "U6 p3": {
+      "intact_in_one_passage": true,
+      "best_single_passage_share": 1.0
+     }
+    },
+    "report": {
+     "extraction_version": "B",
+     "pages": 11,
+     "paragraphs": 208,
+     "removed": {
+      "repeated header or footer": 20
+     },
+     "passages_with_undecoded_glyph_codes": 6,
+     "median_chars": 258.0,
+     "max_chars": 1508
+    }
+   },
+   "C": {
+    "title_found": "Benchmarking Table Extraction from Heterogeneous Scientific PDF Documents",
+    "title_correct": true,
+    "passages": 208,
+    "prose_passages_ending_mid_sentence": 45,
+    "share_ending_mid_sentence": 0.263,
+    "leftover_header_footer_hits": {
+     "KDD ’26, August 09–13, 2026, Jeju Island": 0,
+     "\\bSoric et al\\.$|\\bSoric et al\\. [a-z]": 0
+    },
+    "passages_flagged_glyph_codes": 6,
+    "passages_with_glyph_codes_in_text": 7,
+    "verified_excerpts": {
+     "U4 p8-9": {
+      "intact_in_one_passage": true,
+      "best_single_passage_share": 1.0
+     },
+     "U5 p5": {
+      "intact_in_one_passage": true,
+      "best_single_passage_share": 1.0
+     },
+     "U6 p3": {
+      "intact_in_one_passage": true,
+      "best_single_passage_share": 1.0
+     }
+    },
+    "report": {
+     "extraction_version": "B",
+     "pages": 11,
+     "paragraphs": 208,
+     "removed": {
+      "repeated header or footer": 20
+     },
+     "passages_with_undecoded_glyph_codes": 6,
+     "median_chars": 258.0,
+     "max_chars": 1508
+    },
+    "passages_with_overlap": 134,
+    "overlap_chars_total": 13710
+   }
+  },
+  "#30": {
+   "A": {
+    "title_found": "Deep Keyphrase Generation",
+    "title_correct": true,
+    "passages": 129,
+    "prose_passages_ending_mid_sentence": 28,
+    "share_ending_mid_sentence": 0.217,
+    "leftover_header_footer_hits": {},
+    "passages_flagged_glyph_codes": 0,
+    "passages_with_glyph_codes_in_text": 1,
+    "verified_excerpts": {},
+    "peerqa_paragraphs_found_80pct": "55 of 70",
+    "report": {
+     "pages": 11,
+     "paragraphs": 129,
+     "removed": {
+      "page number": 10
+     },
+     "median_chars": 275,
+     "max_chars": 991
+    }
+   },
+   "B": {
+    "title_found": "Deep Keyphrase Generation",
+    "title_correct": true,
+    "passages": 142,
+    "prose_passages_ending_mid_sentence": 8,
+    "share_ending_mid_sentence": 0.069,
+    "leftover_header_footer_hits": {},
+    "passages_flagged_glyph_codes": 1,
+    "passages_with_glyph_codes_in_text": 1,
+    "verified_excerpts": {},
+    "peerqa_paragraphs_found_80pct": "57 of 70",
+    "report": {
+     "extraction_version": "B",
+     "pages": 11,
+     "paragraphs": 142,
+     "removed": {
+      "page number": 11
+     },
+     "passages_with_undecoded_glyph_codes": 1,
+     "median_chars": 257.0,
+     "max_chars": 984
+    }
+   },
+   "C": {
+    "title_found": "Deep Keyphrase Generation",
+    "title_correct": true,
+    "passages": 142,
+    "prose_passages_ending_mid_sentence": 8,
+    "share_ending_mid_sentence": 0.069,
+    "leftover_header_footer_hits": {},
+    "passages_flagged_glyph_codes": 1,
+    "passages_with_glyph_codes_in_text": 2,
+    "verified_excerpts": {},
+    "peerqa_paragraphs_found_80pct": "57 of 70",
+    "report": {
+     "extraction_version": "B",
+     "pages": 11,
+     "paragraphs": 142,
+     "removed": {
+      "page number": 11
+     },
+     "passages_with_undecoded_glyph_codes": 1,
+     "median_chars": 257.0,
+     "max_chars": 984
+    },
+    "passages_with_overlap": 82,
+    "overlap_chars_total": 10376
+   }
+  },
+  "#0": {
+   "A": {
+    "title_found": "A Human Evaluation of AMR-to-English Generation Systems",
+    "title_correct": true,
+    "passages": 161,
+    "prose_passages_ending_mid_sentence": 32,
+    "share_ending_mid_sentence": 0.199,
+    "leftover_header_footer_hits": {},
+    "passages_flagged_glyph_codes": 0,
+    "passages_with_glyph_codes_in_text": 0,
+    "verified_excerpts": {},
+    "peerqa_paragraphs_found_80pct": "52 of 58",
+    "report": {
+     "pages": 14,
+     "paragraphs": 161,
+     "removed": {
+      "page number": 13
+     },
+     "median_chars": 246,
+     "max_chars": 953
+    }
+   },
+   "B": {
+    "title_found": "A Human Evaluation of AMR-to-English Generation Systems",
+    "title_correct": true,
+    "passages": 161,
+    "prose_passages_ending_mid_sentence": 13,
+    "share_ending_mid_sentence": 0.096,
+    "leftover_header_footer_hits": {},
+    "passages_flagged_glyph_codes": 0,
+    "passages_with_glyph_codes_in_text": 0,
+    "verified_excerpts": {},
+    "peerqa_paragraphs_found_80pct": "51 of 58",
+    "report": {
+     "extraction_version": "B",
+     "pages": 14,
+     "paragraphs": 161,
+     "removed": {
+      "page number": 15
+     },
+     "passages_with_undecoded_glyph_codes": 0,
+     "median_chars": 265,
+     "max_chars": 953
+    }
+   },
+   "C": {
+    "title_found": "A Human Evaluation of AMR-to-English Generation Systems",
+    "title_correct": true,
+    "passages": 161,
+    "prose_passages_ending_mid_sentence": 13,
+    "share_ending_mid_sentence": 0.096,
+    "leftover_header_footer_hits": {},
+    "passages_flagged_glyph_codes": 0,
+    "passages_with_glyph_codes_in_text": 0,
+    "verified_excerpts": {},
+    "peerqa_paragraphs_found_80pct": "52 of 58",
+    "report": {
+     "extraction_version": "B",
+     "pages": 14,
+     "paragraphs": 161,
+     "removed": {
+      "page number": 15
+     },
+     "passages_with_undecoded_glyph_codes": 0,
+     "median_chars": 265,
+     "max_chars": 953
+    },
+    "passages_with_overlap": 98,
+    "overlap_chars_total": 12634
+   }
+  }
+ },
+ "questions": {
+  "U1": {
+   "question": "How does the asymptotic soil water content α0 relate to MAT and MAP across the nine sites?",
+   "answerable": true,
+   "paper": "gong",
+   "A": {
+    "retrieved_ids": [
+     102,
+     108,
+     101,
+     122,
+     94,
+     104,
+     86,
+     99,
+     113,
+     100
+    ],
+    "prompt_chars": 6643,
+    "passage_chars": 5490,
+    "duplicated_chars": 0,
+    "duplicated_share_of_passages": 0.0,
+    "elements": {
+     "E1 strong negative correlation of α0 with MAT": {
+      "covered_in_top10": true,
+      "in_one_passage": true,
+      "rank": 1,
+      "support": [
+       102
+      ]
+     },
+     "E2 MAP weakly correlated with median α0": {
+      "covered_in_top10": true,
+      "in_one_passage": true,
+      "rank": 6,
+      "support": [
+       104
+      ]
+     }
+    },
+    "covered": 2,
+    "covered_in_one_passage": 2,
+    "elements_total": 2
+   },
+   "B": {
+    "retrieved_ids": [
+     105,
+     100,
+     101,
+     92,
+     114,
+     96,
+     102,
+     16,
+     108,
+     107
+    ],
+    "prompt_chars": 6702,
+    "passage_chars": 5477,
+    "duplicated_chars": 0,
+    "duplicated_share_of_passages": 0.0,
+    "elements": {
+     "E1 strong negative correlation of α0 with MAT": {
+      "covered_in_top10": true,
+      "in_one_passage": true,
+      "rank": 3,
+      "support": [
+       101
+      ]
+     },
+     "E2 MAP weakly correlated with median α0": {
+      "covered_in_top10": true,
+      "in_one_passage": true,
+      "rank": 3,
+      "support": [
+       101
+      ]
+     }
+    },
+    "covered": 2,
+    "covered_in_one_passage": 2,
+    "elements_total": 2
+   },
+   "C": {
+    "retrieved_ids": [
+     100,
+     109,
+     101,
+     92,
+     105,
+     114,
+     102,
+     96,
+     16,
+     106
+    ],
+    "prompt_chars": 7836,
+    "passage_chars": 6611,
+    "duplicated_chars": 314,
+    "duplicated_share_of_passages": 0.047,
+    "elements": {
+     "E1 strong negative correlation of α0 with MAT": {
+      "covered_in_top10": true,
+      "in_one_passage": true,
+      "rank": 3,
+      "support": [
+       101
+      ]
+     },
+     "E2 MAP weakly correlated with median α0": {
+      "covered_in_top10": true,
+      "in_one_passage": true,
+      "rank": 3,
+      "support": [
+       101
+      ]
+     }
+    },
+    "covered": 2,
+    "covered_in_one_passage": 2,
+    "elements_total": 2
+   },
+   "prompt_growth_C_vs_B": 0.169
+  },
+  "U2": {
+   "question": "What does the parameter ω describe in the drydown model?",
+   "answerable": true,
+   "paper": "gong",
+   "A": {
+    "retrieved_ids": [
+     79,
+     131,
+     90,
+     74,
+     132,
+     122,
+     137,
+     85,
+     73,
+     100
+    ],
+    "prompt_chars": 7962,
+    "passage_chars": 6845,
+    "duplicated_chars": 0,
+    "duplicated_share_of_passages": 0.0,
+    "elements": {
+     "E1 temporal e-folding decay": {
+      "covered_in_top10": true,
+      "in_one_passage": true,
+      "rank": 4,
+      "support": [
+       74
+      ]
+     },
+     "E2 time to drop to 1/e of initial level": {
+      "covered_in_top10": true,
+      "in_one_passage": true,
+      "rank": 4,
+      "support": [
+       74
+      ]
+     }
+    },
+    "covered": 2,
+    "covered_in_one_passage": 2,
+    "elements_total": 2
+   },
+   "B": {
+    "retrieved_ids": [
+     125,
+     88,
+     72,
+     76,
+     126,
+     114,
+     85,
+     96,
+     130,
+     92
+    ],
+    "prompt_chars": 7761,
+    "passage_chars": 6573,
+    "duplicated_chars": 0,
+    "duplicated_share_of_passages": 0.0,
+    "elements": {
+     "E1 temporal e-folding decay": {
+      "covered_in_top10": true,
+      "in_one_passage": true,
+      "rank": 3,
+      "support": [
+       72
+      ]
+     },
+     "E2 time to drop to 1/e of initial level": {
+      "covered_in_top10": true,
+      "in_one_passage": true,
+      "rank": 3,
+      "support": [
+       72
+      ]
+     }
+    },
+    "covered": 2,
+    "covered_in_one_passage": 2,
+    "elements_total": 2
+   },
+   "C": {
+    "retrieved_ids": [
+     72,
+     125,
+     76,
+     88,
+     126,
+     130,
+     85,
+     114,
+     96,
+     92
+    ],
+    "prompt_chars": 8728,
+    "passage_chars": 7540,
+    "duplicated_chars": 131,
+    "duplicated_share_of_passages": 0.017,
+    "elements": {
+     "E1 temporal e-folding decay": {
+      "covered_in_top10": true,
+      "in_one_passage": true,
+      "rank": 1,
+      "support": [
+       72
+      ]
+     },
+     "E2 time to drop to 1/e of initial level": {
+      "covered_in_top10": true,
+      "in_one_passage": true,
+      "rank": 1,
+      "support": [
+       72
+      ]
+     }
+    },
+    "covered": 2,
+    "covered_in_one_passage": 2,
+    "elements_total": 2
+   },
+   "prompt_growth_C_vs_B": 0.125
+  },
+  "U3": {
+   "question": "How much did each soil moisture sensor cost?",
+   "answerable": false,
+   "paper": "gong",
+   "A": {
+    "retrieved_ids": [
+     146,
+     12,
+     121,
+     175,
+     73,
+     7,
+     3,
+     75,
+     16,
+     84
+    ],
+    "prompt_chars": 7839,
+    "passage_chars": 6738,
+    "duplicated_chars": 0,
+    "duplicated_share_of_passages": 0.0,
+    "related_passages": {
+     "sensing costs fell (p1)": {
+      "retrieved": true,
+      "rank": 6
+     },
+     "cost-effective monitoring (discussion)": {
+      "retrieved": true,
+      "rank": 3
+     },
+     "probe type (p2)": {
+      "retrieved": true,
+      "rank": 9
+     }
+    },
+    "top3": [
+     "7. Atreya, M. et al. A transient printed soil decomposition sensor based on a biopolymer composite conductor. Adv. Sci. 10, 2205785.",
+     "Here, we begin to address this gap by presenting a data-driven approach to analyse in-situ soil moisture time series data, with the aim of generating insights i",
+     "approaches is necessary for dealing with the growing volumes of data being collected and in delivering more ubiquitous cost-effective soil monitoring. This will"
+    ]
+   },
+   "B": {
+    "retrieved_ids": [
+     11,
+     70,
+     156,
+     6,
+     2,
+     74,
+     15,
+     83,
+     91,
+     95
+    ],
+    "prompt_chars": 8692,
+    "passage_chars": 7521,
+    "duplicated_chars": 0,
+    "duplicated_share_of_passages": 0.0,
+    "related_passages": {
+     "sensing costs fell (p1)": {
+      "retrieved": true,
+      "rank": 4
+     },
+     "cost-effective monitoring (discussion)": {
+      "retrieved": false,
+      "rank": null
+     },
+     "probe type (p2)": {
+      "retrieved": true,
+      "rank": 7
+     }
+    },
+    "top3": [
+     "Here, we begin to address this gap by presenting a data-driven approach to analyse in-situ soil moisture time series data, with the aim of generating insights i",
+     "The drainage dominated phase usually happens during and shortly after the weather event, whereas the ET dominated phase can last much longer18,23. In fact the d",
+     "https://doi.org/10.1029/2020WR027588 (2021). 28. Tso, C.-H.M. et al. Multiproduct characterization of surface soil moisture drydowns in the United Kingdom. J. H"
+    ]
+   },
+   "C": {
+    "retrieved_ids": [
+     6,
+     11,
+     12,
+     70,
+     156,
+     74,
+     2,
+     5,
+     15,
+     137
+    ],
+    "prompt_chars": 9369,
+    "passage_chars": 8198,
+    "duplicated_chars": 413,
+    "duplicated_share_of_passages": 0.05,
+    "related_passages": {
+     "sensing costs fell (p1)": {
+      "retrieved": true,
+      "rank": 1
+     },
+     "cost-effective monitoring (discussion)": {
+      "retrieved": false,
+      "rank": null
+     },
+     "probe type (p2)": {
+      "retrieved": true,
+      "rank": 9
+     }
+    },
+    "top3": [
+     "To understand how soil properties and processes may be changing over time in response to pressures and management interventions, it is important that we develop",
+     "To provide meaningful, actionable information for soil management, data analysis methods that provide insight into biological, chemical, and physical properties",
+     "Despite the relative maturity of soil moisture sensing, few studies have aimed to autonomously extract insights into how it responds in different soil and clima"
+    ]
+   },
+   "prompt_growth_C_vs_B": 0.078
+  },
+  "U4": {
+   "question": "Why does the precision of general VLMs fall on Table-arXiv and Table-BRGM, but not on PubTables?",
+   "answerable": true,
+   "paper": "soric",
+   "A": {
+    "retrieved_ids": [
+     126,
+     128,
+     133,
+     139,
+     130,
+     127,
+     28,
+     101,
+     35,
+     43
+    ],
+    "prompt_chars": 5686,
+    "passage_chars": 4486,
+    "duplicated_chars": 0,
+    "duplicated_share_of_passages": 0.0,
+    "elements": {
+     "E1 pages without tables": {
+      "covered_in_top10": true,
+      "in_one_passage": true,
+      "rank": 2,
+      "support": [
+       128
+      ]
+     },
+     "E2 VLMs predict on almost every page, many FP": {
+      "covered_in_top10": true,
+      "in_one_passage": true,
+      "rank": 2,
+      "support": [
+       128
+      ]
+     },
+     "E3 PubTables only pages with tables": {
+      "covered_in_top10": false,
+      "in_one_passage": true,
+      "rank": null,
+      "support": [
+       129
+      ]
+     }
+    },
+    "covered": 2,
+    "covered_in_one_passage": 2,
+    "elements_total": 3
+   },
+   "B": {
+    "retrieved_ids": [
+     108,
+     105,
+     112,
+     119,
+     26,
+     109,
+     107,
+     120,
+     21,
+     43
+    ],
+    "prompt_chars": 7315,
+    "passage_chars": 6115,
+    "duplicated_chars": 0,
+    "duplicated_share_of_passages": 0.0,
+    "elements": {
+     "E1 pages without tables": {
+      "covered_in_top10": true,
+      "in_one_passage": true,
+      "rank": 1,
+      "support": [
+       108
+      ]
+     },
+     "E2 VLMs predict on almost every page, many FP": {
+      "covered_in_top10": true,
+      "in_one_passage": true,
+      "rank": 1,
+      "support": [
+       108
+      ]
+     },
+     "E3 PubTables only pages with tables": {
+      "covered_in_top10": true,
+      "in_one_passage": true,
+      "rank": 1,
+      "support": [
+       108
+      ]
+     }
+    },
+    "covered": 3,
+    "covered_in_one_passage": 3,
+    "elements_total": 3
+   },
+   "C": {
+    "retrieved_ids": [
+     105,
+     108,
+     109,
+     119,
+     112,
+     107,
+     63,
+     26,
+     21,
+     30
+    ],
+    "prompt_chars": 7292,
+    "passage_chars": 6093,
+    "duplicated_chars": 249,
+    "duplicated_share_of_passages": 0.041,
+    "elements": {
+     "E1 pages without tables": {
+      "covered_in_top10": true,
+      "in_one_passage": true,
+      "rank": 2,
+      "support": [
+       108
+      ]
+     },
+     "E2 VLMs predict on almost every page, many FP": {
+      "covered_in_top10": true,
+      "in_one_passage": true,
+      "rank": 2,
+      "support": [
+       108
+      ]
+     },
+     "E3 PubTables only pages with tables": {
+      "covered_in_top10": true,
+      "in_one_passage": true,
+      "rank": 2,
+      "support": [
+       108
+      ]
+     }
+    },
+    "covered": 3,
+    "covered_in_one_passage": 3,
+    "elements_total": 3
+   },
+   "prompt_growth_C_vs_B": -0.003
+  },
+  "U5": {
+   "question": "How much did API inference cost for GPT-4.1 and Gemini 2.5 Pro?",
+   "answerable": true,
+   "paper": "soric",
+   "A": {
+    "retrieved_ids": [
+     60,
+     102,
+     46,
+     202,
+     130,
+     66,
+     123,
+     92,
+     156,
+     203
+    ],
+    "prompt_chars": 5675,
+    "passage_chars": 4509,
+    "duplicated_chars": 0,
+    "duplicated_share_of_passages": 0.0,
+    "elements": {
+     "E1 320 USD GPT-4.1": {
+      "covered_in_top10": true,
+      "in_one_passage": true,
+      "rank": 1,
+      "support": [
+       60
+      ]
+     },
+     "E2 1 200 USD Gemini 2.5 Pro": {
+      "covered_in_top10": true,
+      "in_one_passage": true,
+      "rank": 1,
+      "support": [
+       60
+      ]
+     }
+    },
+    "covered": 2,
+    "covered_in_one_passage": 2,
+    "elements_total": 2
+   },
+   "B": {
+    "retrieved_ids": [
+     59,
+     46,
+     182,
+     109,
+     66,
+     102,
+     91,
+     43,
+     136,
+     183
+    ],
+    "prompt_chars": 6129,
+    "passage_chars": 4964,
+    "duplicated_chars": 0,
+    "duplicated_share_of_passages": 0.0,
+    "elements": {
+     "E1 320 USD GPT-4.1": {
+      "covered_in_top10": true,
+      "in_one_passage": true,
+      "rank": 1,
+      "support": [
+       59
+      ]
+     },
+     "E2 1 200 USD Gemini 2.5 Pro": {
+      "covered_in_top10": true,
+      "in_one_passage": true,
+      "rank": 1,
+      "support": [
+       59
+      ]
+     }
+    },
+    "covered": 2,
+    "covered_in_one_passage": 2,
+    "elements_total": 2
+   },
+   "C": {
+    "retrieved_ids": [
+     60,
+     59,
+     46,
+     67,
+     136,
+     103,
+     182,
+     109,
+     66,
+     102
+    ],
+    "prompt_chars": 6049,
+    "passage_chars": 4884,
+    "duplicated_chars": 314,
+    "duplicated_share_of_passages": 0.064,
+    "elements": {
+     "E1 320 USD GPT-4.1": {
+      "covered_in_top10": true,
+      "in_one_passage": true,
+      "rank": 1,
+      "support": [
+       60
+      ]
+     },
+     "E2 1 200 USD Gemini 2.5 Pro": {
+      "covered_in_top10": true,
+      "in_one_passage": true,
+      "rank": 1,
+      "support": [
+       60
+      ]
+     }
+    },
+    "covered": 2,
+    "covered_in_one_passage": 2,
+    "elements_total": 2
+   },
+   "prompt_growth_C_vs_B": -0.013
+  },
+  "U6": {
+   "question": "What was the inter-annotator agreement for the Table-BRGM annotations?",
+   "answerable": false,
+   "paper": "soric",
+   "A": {
+    "retrieved_ids": [
+     143,
+     40,
+     3,
+     32,
+     39,
+     126,
+     101,
+     26,
+     128,
+     14
+    ],
+    "prompt_chars": 5816,
+    "passage_chars": 4646,
+    "duplicated_chars": 0,
+    "duplicated_share_of_passages": 0.0,
+    "related_passages": {
+     "manually annotated, high quality (p3)": {
+      "retrieved": true,
+      "rank": 2
+     }
+    },
+    "top3": [
+     "Acknowledgments This work was supported by Inria and BRGM via the GéolAug project, and was performed using HPC resources from GENCI– IDRIS (Grant 2025-AD0106157",
+     "Table-BRGM. We have manually constructed and annotated the dataset “Table-BRGM”, ensuring high annotation quality, that is domain-specific and comprises French ",
+     "Cécile Gracianne BRGM Orléans, France c.gracianne@brgm.fr"
+    ]
+   },
+   "B": {
+    "retrieved_ids": [
+     124,
+     40,
+     31,
+     22,
+     105,
+     39,
+     1,
+     11,
+     29,
+     184
+    ],
+    "prompt_chars": 6510,
+    "passage_chars": 5341,
+    "duplicated_chars": 0,
+    "duplicated_share_of_passages": 0.0,
+    "related_passages": {
+     "manually annotated, high quality (p3)": {
+      "retrieved": true,
+      "rank": 2
+     }
+    },
+    "top3": [
+     "Acknowledgments This work was supported by Inria and BRGM via the GéolAug project, and was performed using HPC resources from GENCI– IDRIS (Grant 2025-AD0106157",
+     "Table-BRGM. We have manually constructed and annotated the dataset “Table-BRGM”, ensuring high annotation quality, that is domain-specific and comprises French ",
+     "Existing TE methods. An end-to-end TE model processes a document (or a page) to extract tables. Early heuristics methods relying on hard-coded patterns were lim"
+    ]
+   },
+   "C": {
+    "retrieved_ids": [
+     124,
+     40,
+     103,
+     39,
+     105,
+     29,
+     22,
+     93,
+     32,
+     111
+    ],
+    "prompt_chars": 7947,
+    "passage_chars": 6776,
+    "duplicated_chars": 328,
+    "duplicated_share_of_passages": 0.048,
+    "related_passages": {
+     "manually annotated, high quality (p3)": {
+      "retrieved": true,
+      "rank": 2
+     }
+    },
+    "top3": [
+     "This provides novel resources for advancing TE research and development. Acknowledgments This work was supported by Inria and BRGM via the GéolAug project, and ",
+     "Using the LATEX source code, we automatically generated TD and TSR (with TCR) annotations: for TD, by instrumenting the commands starting and ending a tabular e",
+     "For Gemini and GPT, scores with an asterisk (*) are for results obtained using a subset of the data (40k over 47k images), as inference was stopped after 1 500 "
+    ]
+   },
+   "prompt_growth_C_vs_B": 0.221
+  },
+  "#30": {
+   "question": "What method is used to initialize the word embeddings?",
+   "answerable": true,
+   "paper": "#30",
+   "A": {
+    "retrieved_ids": [
+     26,
+     50,
+     31,
+     33,
+     23,
+     3,
+     19,
+     39,
+     9,
+     30
+    ],
+    "prompt_chars": 6113,
+    "passage_chars": 5012,
+    "duplicated_chars": 0,
+    "duplicated_share_of_passages": 0.0,
+    "elements": {
+     "E1 random initialisation": {
+      "covered_in_top10": true,
+      "in_one_passage": true,
+      "rank": 2,
+      "support": [
+       50
+      ]
+     },
+     "E2 uniform distribution": {
+      "covered_in_top10": true,
+      "in_one_passage": true,
+      "rank": 2,
+      "support": [
+       50
+      ]
+     }
+    },
+    "covered": 2,
+    "covered_in_one_passage": 2,
+    "elements_total": 2
+   },
+   "B": {
+    "retrieved_ids": [
+     31,
+     59,
+     38,
+     36,
+     39,
+     28,
+     46,
+     24,
+     4,
+     13
+    ],
+    "prompt_chars": 6733,
+    "passage_chars": 5631,
+    "duplicated_chars": 0,
+    "duplicated_share_of_passages": 0.0,
+    "elements": {
+     "E1 random initialisation": {
+      "covered_in_top10": true,
+      "in_one_passage": true,
+      "rank": 2,
+      "support": [
+       59
+      ]
+     },
+     "E2 uniform distribution": {
+      "covered_in_top10": true,
+      "in_one_passage": true,
+      "rank": 2,
+      "support": [
+       59
+      ]
+     }
+    },
+    "covered": 2,
+    "covered_in_one_passage": 2,
+    "elements_total": 2
+   },
+   "C": {
+    "retrieved_ids": [
+     32,
+     31,
+     59,
+     38,
+     36,
+     28,
+     4,
+     46,
+     14,
+     61
+    ],
+    "prompt_chars": 6714,
+    "passage_chars": 5612,
+    "duplicated_chars": 191,
+    "duplicated_share_of_passages": 0.034,
+    "elements": {
+     "E1 random initialisation": {
+      "covered_in_top10": true,
+      "in_one_passage": true,
+      "rank": 3,
+      "support": [
+       59
+      ]
+     },
+     "E2 uniform distribution": {
+      "covered_in_top10": true,
+      "in_one_passage": true,
+      "rank": 3,
+      "support": [
+       59
+      ]
+     }
+    },
+    "covered": 2,
+    "covered_in_one_passage": 2,
+    "elements_total": 2
+   },
+   "prompt_growth_C_vs_B": -0.003
+  },
+  "#0": {
+   "question": "Were all annotators native English speakers in the pilot evaluation and in the main evaluation?",
+   "answerable": true,
+   "paper": "#0",
+   "A": {
+    "retrieved_ids": [
+     43,
+     37,
+     39,
+     45,
+     106,
+     55,
+     23,
+     38,
+     76,
+     46
+    ],
+    "prompt_chars": 5527,
+    "passage_chars": 4352,
+    "duplicated_chars": 0,
+    "duplicated_share_of_passages": 0.0,
+    "elements": {
+     "E1 all pilot annotators native English speakers": {
+      "covered_in_top10": true,
+      "in_one_passage": true,
+      "rank": 2,
+      "support": [
+       37
+      ]
+     },
+     "E2 not all main-evaluation annotators native English speakers": {
+      "covered_in_top10": true,
+      "in_one_passage": true,
+      "rank": 1,
+      "support": [
+       43
+      ]
+     }
+    },
+    "covered": 2,
+    "covered_in_one_passage": 2,
+    "elements_total": 2
+   },
+   "B": {
+    "retrieved_ids": [
+     41,
+     36,
+     34,
+     43,
+     35,
+     50,
+     99,
+     25,
+     69,
+     31
+    ],
+    "prompt_chars": 5921,
+    "passage_chars": 4747,
+    "duplicated_chars": 0,
+    "duplicated_share_of_passages": 0.0,
+    "elements": {
+     "E1 all pilot annotators native English speakers": {
+      "covered_in_top10": true,
+      "in_one_passage": true,
+      "rank": 3,
+      "support": [
+       34
+      ]
+     },
+     "E2 not all main-evaluation annotators native English speakers": {
+      "covered_in_top10": true,
+      "in_one_passage": true,
+      "rank": 1,
+      "support": [
+       41
+      ]
+     }
+    },
+    "covered": 2,
+    "covered_in_one_passage": 2,
+    "elements_total": 2
+   },
+   "C": {
+    "retrieved_ids": [
+     41,
+     36,
+     34,
+     35,
+     43,
+     42,
+     44,
+     45,
+     25,
+     99
+    ],
+    "prompt_chars": 7195,
+    "passage_chars": 6021,
+    "duplicated_chars": 632,
+    "duplicated_share_of_passages": 0.105,
+    "elements": {
+     "E1 all pilot annotators native English speakers": {
+      "covered_in_top10": true,
+      "in_one_passage": true,
+      "rank": 3,
+      "support": [
+       34
+      ]
+     },
+     "E2 not all main-evaluation annotators native English speakers": {
+      "covered_in_top10": true,
+      "in_one_passage": true,
+      "rank": 1,
+      "support": [
+       41
+      ]
+     }
+    },
+    "covered": 2,
+    "covered_in_one_passage": 2,
+    "elements_total": 2
+   },
+   "prompt_growth_C_vs_B": 0.215
+  }
+ }
+}
