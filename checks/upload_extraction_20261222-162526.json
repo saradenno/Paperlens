@@ -1,0 +1,339 @@
+{
+ "app": "app v1.4 (upload extension)",
+ "results": [
+  {
+   "case": "#30",
+   "pdf": "P17-1054.pdf",
+   "title_found": "Deep Keyphrase Generation",
+   "report": {
+    "pages": 11,
+    "paragraphs": 129,
+    "removed": {
+     "page number": 10
+    },
+    "median_chars": 275,
+    "max_chars": 991
+   },
+   "fidelity": {
+    "peerqa_body_paragraphs": 70,
+    "found_80pct_or_more": 55,
+    "found_below_50pct": 7,
+    "reading_order_kept_share": 0.963,
+    "peerqa_paragraphs_with_numbers_not_in_upload": [],
+    "peerqa_paragraphs_with_symbols_not_in_upload": [
+     [
+      42,
+      "•"
+     ]
+    ],
+    "upload_paragraphs_not_ending_a_sentence": 28,
+    "low_matches_first_10": [
+     [
+      8,
+      0.76,
+      "Second, when ranking phrase candidates, previous approaches often adopted machine learning"
+     ],
+     [
+      36,
+      0.61,
+      "The encoder RNN converts the variable-length input sequence x = (x 1 , x 2 , ..., x T ) in"
+     ],
+     [
+      37,
+      0.12,
+      "h t = f (x t , h t-1 ) (1)"
+     ],
+     [
+      39,
+      0.12,
+      "c = q(h 1 , h 2 , ..., h T ) (2)"
+     ],
+     [
+      40,
+      0.77,
+      "The decoder is another RNN; it decompresses the context vector and generates a variable-le"
+     ],
+     [
+      41,
+      0.2,
+      "s t = f (y t-1 , s t-1 , c) p(y t |y 1,...,t-1 , x) = g(y t-1 , s t , c) (3)"
+     ],
+     [
+      48,
+      0.18,
+      "c i = T j=1 α ij h j α ij = exp(a(s i-1 , h j )) T k=1 exp(a(s i-1 , h k ))(4)"
+     ],
+     [
+      49,
+      0.66,
+      "where a(s i-1 , h j ) is a soft alignment function that measures the similarity between s "
+     ],
+     [
+      53,
+      0.7,
+      "By incorporating the copying mechanism, the probability of predicting each new word y t co"
+     ],
+     [
+      54,
+      0.0,
+      "(5)"
+     ]
+    ]
+   },
+   "answer_elements": [
+    {
+     "element": "E1 random initialisation",
+     "supporting_text_found_share": 0.957,
+     "upload_paragraphs": [
+      49,
+      50
+     ],
+     "in_10_retrieved": true,
+     "rank": 2,
+     "upload_text": "– KP20k: We built a new testing dataset that contains the titles, abstracts, and keyphrases of 20,000 scientific articles in computer science. They were randomly selected from our obtained 567,830 articles. Due to the memory limits of implementation, we were not able to train the supervised baselines on the whole training set. Thus we take the 20,000 articles in the validation set to train the supervised baselines. It is worth noting that we also examined their performance by enlarging the training dataset to 50,000 articles, but no significant improvement was observed. 4.3 h h digit i text, keyphrase i | In total, there are 2,780,316 pairs for training, in which text refers to the concatenation of the title and abstract of a publication, and keyphrase indicates an author-assigned keyword. The text pre-processing steps including tokenization, lowercasing and replacing all digits with symbol are applied. Two encoderdecoder models are trained, one with only attention mechanism (RNN) and one with both attention and copying mechanism enabled (Copy-RNN). For both models, we choose the top 50,000 frequently-occurred words as our vocabulary, the dimension of embedding is set to 150, the dimension of hidden layers is set to 300, and the word embeddings are randomly initialized with uniform distribution in [-0.1,0.1]. Models are optimized using Adam (Kingma and Ba, 2014) with 4, gradient clipping = 0.1 initial learning rate = 10− and dropout rate = 0.5. The max depth of beam search is set to 6, and the beam size is set to 200."
+    },
+    {
+     "element": "E2 uniform distribution",
+     "supporting_text_found_share": 0.957,
+     "upload_paragraphs": [
+      49,
+      50
+     ],
+     "in_10_retrieved": true,
+     "rank": 2,
+     "upload_text": "– KP20k: We built a new testing dataset that contains the titles, abstracts, and keyphrases of 20,000 scientific articles in computer science. They were randomly selected from our obtained 567,830 articles. Due to the memory limits of implementation, we were not able to train the supervised baselines on the whole training set. Thus we take the 20,000 articles in the validation set to train the supervised baselines. It is worth noting that we also examined their performance by enlarging the training dataset to 50,000 articles, but no significant improvement was observed. 4.3 h h digit i text, keyphrase i | In total, there are 2,780,316 pairs for training, in which text refers to the concatenation of the title and abstract of a publication, and keyphrase indicates an author-assigned keyword. The text pre-processing steps including tokenization, lowercasing and replacing all digits with symbol are applied. Two encoderdecoder models are trained, one with only attention mechanism (RNN) and one with both attention and copying mechanism enabled (Copy-RNN). For both models, we choose the top 50,000 frequently-occurred words as our vocabulary, the dimension of embedding is set to 150, the dimension of hidden layers is set to 300, and the word embeddings are randomly initialized with uniform distribution in [-0.1,0.1]. Models are optimized using Adam (Kingma and Ba, 2014) with 4, gradient clipping = 0.1 initial learning rate = 10− and dropout rate = 0.5. The max depth of beam search is set to 6, and the beam size is set to 200."
+    }
+   ],
+   "retrieved": [
+    {
+     "rank": 1,
+     "pid": 26,
+     "score": 7.002,
+     "text": "Each data sample contains one source text sequence and multiple target phrase sequences. To apply the RNN Encoder-Decoder model, the data need to be converted into text-keyphrase pairs that contain only one source sequence and one target sequence. We adopt a simple way, which splits the data sample (x(i), p(i)) into Mi pairs: (x(i), p(i,1)), (x(i), p(i,2)), . . . , (x(i), p(i,Mi)). Then the Encoder-Decoder model is ready to be applied to learn the mapping from the source sequence to target sequence. For the purpose of simplicity, (x, y) is used to denote each data pair in the rest of this section, where x is the word sequence of a source text and y is the word sequence of its keyphrase."
+    },
+    {
+     "rank": 2,
+     "pid": 50,
+     "score": 6.862,
+     "text": "In total, there are 2,780,316 pairs for training, in which text refers to the concatenation of the title and abstract of a publication, and keyphrase indicates an author-assigned keyword. The text pre-processing steps including tokenization, lowercasing and replacing all digits with symbol are applied. Two encoderdecoder models are trained, one with only attention mechanism (RNN) and one with both attention and copying mechanism enabled (Copy-RNN). For both models, we choose the top 50,000 frequently-occurred words as our vocabulary, the dimension of embedding is set to 150, the dimension of hidden layers is set to 300, and the word embeddings are randomly initialized with uniform distribution in [-0.1,0.1]. Models are optimized using Adam (Kingma and Ba, 2014) with 4, gradient clipping = 0.1 initial learning rate = 10− and dropout rate = 0.5. The max depth of beam search is set to 6, and the beam size is set to 200."
+    },
+    {
+     "rank": 3,
+     "pid": 31,
+     "score": 6.533,
+     "text": "where st is the hidden state of the decoder RNN at time t. The non-linear function g is a softmax classifier, which outputs the probabilities of all the words in the vocabulary. yt is the predicted word at time t, by taking the word with largest probability after g( ·"
+    },
+    {
+     "rank": 4,
+     "pid": 33,
+     "score": 6.081,
+     "text": "the target sequence, given a source sequence. After training, we use the beam search to generate phrases and a max heap is maintained to get the predicted word sequences with the highest probabilities."
+    },
+    {
+     "rank": 5,
+     "pid": 23,
+     "score": 5.969,
+     "text": "This section will introduce our proposed deep keyphrase generation method in detail. First, the task of keyphrase generation is defined, followed by an overview of how we apply the RNN Encoder-Decoder model. Details of the framework as well as the copying mechanism will be introduced in Sections 3.3 and 3.4."
+    },
+    {
+     "rank": 6,
+     "pid": 3,
+     "score": 5.953,
+     "text": "Keyphrase provides highly-summative information that can be effectively used for understanding, organizing and retrieving text content. Though previous studies have provided many workable solutions for automated keyphrase extraction, they commonly divided the to-be-summarized content into multiple text chunks, then ranked and selected the most meaningful These approaches could neither ones. identify keyphrases that do not appear in the text, nor capture the real semantic meaning behind the text. We propose a generative model for keyphrase prediction with an encoder-decoder framework, which can effectively overcome the above drawbacks. We name it as deep keyphrase generation since it attempts to capture the deep semantic meaning of the content with a deep learning method."
+    },
+    {
+     "rank": 7,
+     "pid": 19,
+     "score": 5.636,
+     "text": "Aside from the commonly adopted two-step process, another two previous studies realized the keyphrase extraction in entirely different ways. Tomokiyo and Hurst (2003) applied two language models to measure the phraseness and informativeness of phrases. Liu et al. (2011) share the most similar ideas to our work. They used a word alignment model, which learns a translation from the documents to the keyphrases. This approach alleviates the problem of vocabulary gaps between source and target to a certain degree. However, this translation model is unable to handle semantic meaning. Additionally, this model was trained with the target of title/summary to enlarge the number of training samples, which may diverge from the real objective of generating keyphrases. Zhang et al. (2016) proposed a joint-layer recurrent neural network model to extract keyphrases from tweets, which is another application of deep neural networks in the context of keyphrase extraction."
+    },
+    {
+     "rank": 8,
+     "pid": 39,
+     "score": 5.529,
+     "text": "(6) where χ is the set of all of the unique words in the source text x, σ is a non-linear function and R is a learned parameter matrix. Z is the Wc ∈ sum of all the scores and is used for normalization. Please see (Gu et al., 2016) for more details."
+    },
+    {
+     "rank": 9,
+     "pid": 9,
+     "score": 5.491,
+     "text": "Second, when ranking phrase candidates, previous approaches often adopted machine learning features such as TF-IDF and PageRank. However, these features only target to detect the importance of each word in the document based on the statistics of word occurrence and co-occurrence, and are unable to reveal the full semantics that underlie the document content."
+    },
+    {
+     "rank": 10,
+     "pid": 30,
+     "score": 5.48,
+     "text": "The decoder is another RNN; it decompresses the context vector and generates a variable-length sequence y = (y1, y2, ..., yT 0) word by word, through a conditional language model: st = f (yt − y1,...,t p(yt| − 1, c) 1, st 1, x) = g(yt − 1, st, c) − (3)"
+    }
+   ],
+   "keyword_hits_in_retrieved": {
+    "uniform": [
+     50
+    ],
+    "random": [
+     50
+    ],
+    "initializ": [
+     50
+    ],
+    "initialis": []
+   }
+  },
+  {
+   "case": "#0",
+   "pdf": "2020.coling-main.420.pdf",
+   "title_found": "A Human Evaluation of AMR-to-English Generation Systems",
+   "report": {
+    "pages": 14,
+    "paragraphs": 161,
+    "removed": {
+     "page number": 13
+    },
+    "median_chars": 246,
+    "max_chars": 953
+   },
+   "fidelity": {
+    "peerqa_body_paragraphs": 58,
+    "found_80pct_or_more": 52,
+    "found_below_50pct": 0,
+    "reading_order_kept_share": 0.961,
+    "peerqa_paragraphs_with_numbers_not_in_upload": [],
+    "peerqa_paragraphs_with_symbols_not_in_upload": [
+     [
+      11,
+      "ć"
+     ],
+     [
+      59,
+      "ć"
+     ]
+    ],
+    "upload_paragraphs_not_ending_a_sentence": 32,
+    "low_matches_first_10": [
+     [
+      29,
+      0.78,
+      "• That they cannot understand the meaning of the utterance (i.e. it is disfluent enough to"
+     ],
+     [
+      48,
+      0.57,
+      "We find an average pairwise IAA of 0.78 for fluency and 0.67 for adequacy.  For error type"
+     ],
+     [
+      50,
+      0.61,
+      "For adequacy error types, IAA scores vary greatly and many are low.  This indicates that g"
+     ],
+     [
+      56,
+      0.52,
+      "The Missing Information and Added Information labels support the suggestion of Manning ( 2"
+     ],
+     [
+      64,
+      0.73,
+      "The results also highlight the limitations of metrics that produce only single scores.  Wh"
+     ],
+     [
+      79,
+      0.63,
+      "Guo, Ribeiro, and Konstas all have several low-fluency sentences with unhumanlike repetiti"
+     ]
+    ]
+   },
+   "answer_elements": [
+    {
+     "element": "E1 all pilot annotators native English speakers",
+     "supporting_text_found_share": 1.0,
+     "upload_paragraphs": [
+      36,
+      37
+     ],
+     "in_10_retrieved": true,
+     "rank": 2,
+     "upload_text": "The reference is also included as a sentence to judge, but is not distinguished from the system outputs. | Before collecting the full dataset of human judgments for AMR generation, we completed a smaller pilot experiment to test the validity and practicality of the methodology. This pilot used the data and systems included in the SemEval-2017 shared task (May and Priyadarshi, 2017). A random subset of 25 out of the 1293 sentences in the dataset were used. All were annotated by three annotators, each of whom was a native speaker of English and a linguist with experience with AMR."
+    },
+    {
+     "element": "E2 not all main-evaluation annotators native English speakers",
+     "supporting_text_found_share": 1.0,
+     "upload_paragraphs": [
+      42,
+      43
+     ],
+     "in_10_retrieved": true,
+     "rank": 1,
+     "upload_text": "Additionally, we chose to exclude AMRs whose root relation was multisentence, which indicates that the portion of text officially segmented as one sentence includes what AMR annotators analyzed as two or more sentences. These were excluded because they are often very long and pilot annotators found they could be very difficult to read and evaluate, and because unlike other AMR relations, multisentence does not represent a semantic relationship between elements of meaning. | A total of 335 sentences were excluded from consideration due to differences in their AMRs between the different versions of the data, and 71 for being multi-sentence. Accounting for overlap between the excluded sets, 998 out of 1371 total sentences in the test set were considered eligible for our evaluation. A random sample of 100 of these were used in the survey. Annotation: A total of nine annotators participated in this evaluation, including the three who participated in the pilot. All had prior training in AMR annotation, mostly from taking a semester-long course focused on AMR and other meaning representations. Six of the annotators were native English speakers; all were either current or former PhD students or professors at our university."
+    }
+   ],
+   "retrieved": [
+    {
+     "rank": 1,
+     "pid": 43,
+     "score": 21.973,
+     "text": "A total of 335 sentences were excluded from consideration due to differences in their AMRs between the different versions of the data, and 71 for being multi-sentence. Accounting for overlap between the excluded sets, 998 out of 1371 total sentences in the test set were considered eligible for our evaluation. A random sample of 100 of these were used in the survey. Annotation: A total of nine annotators participated in this evaluation, including the three who participated in the pilot. All had prior training in AMR annotation, mostly from taking a semester-long course focused on AMR and other meaning representations. Six of the annotators were native English speakers; all were either current or former PhD students or professors at our university."
+    },
+    {
+     "rank": 2,
+     "pid": 37,
+     "score": 18.553,
+     "text": "Before collecting the full dataset of human judgments for AMR generation, we completed a smaller pilot experiment to test the validity and practicality of the methodology. This pilot used the data and systems included in the SemEval-2017 shared task (May and Priyadarshi, 2017). A random subset of 25 out of the 1293 sentences in the dataset were used. All were annotated by three annotators, each of whom was a native speaker of English and a linguist with experience with AMR."
+    },
+    {
+     "rank": 3,
+     "pid": 39,
+     "score": 17.958,
+     "text": "The main evaluation was larger than the pilot, and evaluated more recent systems, most of which are of a markedly higher quality than those in the pilot. We contacted the authors of several recent papers on AMR-to-English generation to obtain their system’s output for use in the evaluation, and included all systems for which we obtained usable data in time to begin evaluation: Konstas et al. (2017), Guo et al. (2019), Manning (2019), Ribeiro et al. (2019), and Zhu et al. (2019). These systems are all described in §2.2."
+    },
+    {
+     "rank": 4,
+     "pid": 45,
+     "score": 16.56,
+     "text": "Pilot: The only previous human evaluation of several AMR-to-English generation systems was in the SemEval-2017 task discussed above. Since our survey had several differences from this previous evaluation, it was possible that the methodological differences could lead to substantial differences in judgments on the same data. Thus, before conducting the main survey, we validated our methodology by comparing the results of the pilot survey to that of the SemEval-2017 evaluation."
+    },
+    {
+     "rank": 5,
+     "pid": 106,
+     "score": 14.231,
+     "text": "Examples chosen for the instructions were items from the pilot where all annotators agreed on a very high or very low score, or marked the applicable error type."
+    },
+    {
+     "rank": 6,
+     "pid": 55,
+     "score": 12.847,
+     "text": "Main Survey: On this survey we find an overall Spearman’s correlation of 0.58 between fluency and adequacy, indicating that annotators were able to evaluate these two dimensions separately. This correlation is lower than in the pilot, which may be due to clearer instructions given to annotators on what is meant by “fluency” and “adequacy”, or because the two dimensions are easier to separate when fewer sentences are of very low quality."
+    },
+    {
+     "rank": 7,
+     "pid": 23,
+     "score": 12.376,
+     "text": "We conduct a human evaluation of several AMR generation systems. §3.1 discusses the general survey design, while §3.2 discusses details of the pilot survey, which validates the methodology by applying it to data from the SemEval evaluation, and §3.3 discusses the evaluation of more recent systems."
+    },
+    {
+     "rank": 8,
+     "pid": 38,
+     "score": 12.071,
+     "text": "We tweaked the design of the later survey based on feedback from the pilot annotators. In particular, the surveys were shortened (annotators completed two batches of 10 sentences each, instead of one with 25); more thorough instructions were given, with examples; and wording was changed from “sentence” to “utterance” to reflect that some are not full sentences in a grammatical sense."
+    },
+    {
+     "rank": 9,
+     "pid": 76,
+     "score": 10.801,
+     "text": "Table 4: Each system’s scores on automatic metrics for the full dataset of 1371 sentences (All) and the subset of 100 sentences used in the human evaluation (Sub.)."
+    },
+    {
+     "rank": 10,
+     "pid": 46,
+     "score": 10.778,
+     "text": "This is the first evaluation of AMR generation to collect separate judgments for fluency and adequacy. We hypothesized that this would provide a finer-grained characterization of system behavior, and that annotators would be able to distinguish these two scales, though they are related (incomprehensible sentences necessarily have low fluency as well as accuracy, while references and high-quality output have near-perfect fluency and adequacy). Indeed, we find a Spearman’s rank correlation of 0.68 between fluency and adequacy ratings in the pilot, indicating that while they are related, annotators were largely able to evaluate these two dimensions separately."
+    }
+   ],
+   "keyword_hits_in_retrieved": {
+    "native": [
+     43,
+     37
+    ]
+   }
+  }
+ ]
+}
