@@ -1,0 +1,122 @@
+[
+ {
+  "check": "upload section shown in the space library",
+  "passed": true
+ },
+ {
+  "check": "notice: meant for scientific papers, not checked",
+  "passed": true
+ },
+ {
+  "check": "notice: processed temporarily, not stored, kept in this browser",
+  "passed": true
+ },
+ {
+  "check": "notice: question, title and passages go to Groq",
+  "passed": true
+ },
+ {
+  "check": "old \"planned for a later version\" text removed",
+  "passed": true
+ },
+ {
+  "check": "a file that is not a PDF is refused",
+  "passed": true
+ },
+ {
+  "check": "a scanned PDF is refused with a clear message",
+  "passed": true
+ },
+ {
+  "check": "uploaded paper listed in the space as not evaluated",
+  "passed": true
+ },
+ {
+  "check": "uploaded passages kept in the browser",
+  "passed": true
+ },
+ {
+  "check": "extraction version B recorded",
+  "passed": true
+ },
+ {
+  "check": "uploading made no model call",
+  "passed": true
+ },
+ {
+  "check": "selected paper marked \"Uploaded paper \u00b7 not evaluated\"",
+  "passed": true
+ },
+ {
+  "check": "answer labelled \"Uploaded paper \u2014 not evaluated\"",
+  "passed": true
+ },
+ {
+  "check": "run record marks source upload, not evaluated",
+  "passed": true
+ },
+ {
+  "check": "same 10 passages as upload experiment 1 (version B)",
+  "passed": true
+ },
+ {
+  "check": "same v1 prompt and settings",
+  "passed": true
+ },
+ {
+  "check": "passages show page numbers",
+  "passed": true
+ },
+ {
+  "check": "\"nothing missing\": no What's missing box",
+  "passed": true
+ },
+ {
+  "check": "stated missing information: box shown",
+  "passed": true
+ },
+ {
+  "check": "stated missing information: passages collapsed",
+  "passed": true
+ },
+ {
+  "check": "omitted line: \"not specified by the model\"",
+  "passed": true
+ },
+ {
+  "check": "no-passages comparison works for an uploaded paper",
+  "passed": true
+ },
+ {
+  "check": "four model calls for four requests",
+  "passed": true
+ },
+ {
+  "check": "uploaded paper still there after reloading",
+  "passed": true
+ },
+ {
+  "check": "\"All PeerQA papers\" does not list the uploaded paper",
+  "passed": true
+ },
+ {
+  "check": "removing the paper removes it from the browser; questions stay in the records",
+  "passed": true
+ },
+ {
+  "check": "no page errors",
+  "passed": true
+ },
+ {
+  "check": "server log has upload events with counts only",
+  "passed": true
+ },
+ {
+  "check": "server log holds no extracted text or title",
+  "passed": true
+ },
+ {
+  "check": "server wrote no new files to /tmp",
+  "passed": true
+ }
+]
