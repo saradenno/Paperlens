@@ -9,8 +9,8 @@ Settings as in README.md (OCR off, table structure on, formula enrichment off, n
 | Case | B | D |
 |---|---|---|
 | A3 (#30, p7 → p8): "recall around 8% (15%) of keyphrases at top 10 (50) predictions" | split: "8%" in one passage, "(15%) … top 10 (50)" in the next | whole sentence in one passage, pages 7–8, all values present |
-| A4 (#30, p6): initial learning rate = 10⁻⁴ | exponent lost: "= 10−" | "= 10-4" (exponent kept; minus sign as a hyphen) |
-| U2 (gong, p4): drop to 1/e of its initial level | "1 e" (fraction lost) | "1e" (fraction still lost) |
+| A4 (#30, p6): initial learning rate = 10⁻⁴ (superscript in the PDF) | exponent lost: "= 10−" | "= 10-4": ambiguous notation, the superscript is not kept |
+| U2 (gong, p4–5): "1/e" and "ω = −1/log(λ)" (stacked fractions in the PDF) | "1 e" and "ω = log(λ)" (minus and 1 lost: wrong) | "1e" and "ω = - 1 log(λ)" (symbols kept, fraction lost: ambiguous) |
 | BQ1 (d5ra, p2 → p3, Fig. 2 between) | split | whole, pages 2–3 |
 | BQ2 (d5ra, column break p4) | split, with a heading and p5 text joined in | whole, followed by its conclusion |
 
@@ -66,7 +66,7 @@ for d5ra. Peak memory is 2.6–4× Render's free 512 MB.
 
 ## 4. Conclusions (kept separate)
 - Extraction quality: D is clearly better on reading order, headings, tables, captions, footnotes and page
-  furniture, and fixes A3, A4, BQ1 and BQ2; it does not fix U2's fraction or the lost ligatures, and it adds the
+  furniture, and fixes A3, BQ1 and BQ2; A4's exponent and U2's formulas keep their symbols but lose superscripts and fractions (ambiguous); the lost ligatures remain in d5ra, and it adds the
   problems listed above.
 - Retrieval: unchanged except one regression (A1) caused by headings no longer being part of the passage text.
 - Deployment: practical locally; does not fit Render's free plan; needs a host with at least about 2–3 GB free
