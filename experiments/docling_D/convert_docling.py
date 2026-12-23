@@ -22,6 +22,7 @@ Fixed settings (no extra models are added during the comparison):
 Usage (from the paperlens folder):
   ~/docling_env/bin/python experiments/docling_D/convert_docling.py "../../Data/Upload test PDFS/d5ra09726f.pdf"
   ~/docling_env/bin/python experiments/docling_D/convert_docling.py "../../Data/Upload test PDFS"/*.pdf
+On a server (see server_phase1.sh): --threads <cores> --tag oracle
 Output: ~/paperlens_runs/docling_D_<time>/ (outside OneDrive; copy it into experiments/docling_D/runs/).
 """
 import argparse
@@ -63,6 +64,20 @@ def sysctl(name):
         return None
 
 
+def linux_cpu_ram():
+    cpu, ram = None, None
+    try:
+        for line in open("/proc/cpuinfo"):
+            if line.lower().startswith(("model name", "cpu part")):
+                cpu = line.split(":", 1)[1].strip(); break
+        for line in open("/proc/meminfo"):
+            if line.startswith("MemTotal"):
+                ram = round(int(line.split()[1]) / 1024 ** 2, 1); break
+    except OSError:
+        pass
+    return cpu, ram
+
+
 def setup_record():
     pk = {}
     for name in PACKAGES:
@@ -73,11 +88,12 @@ def setup_record():
             pk[name] = {"version": metadata.version(name), "licence": lic}
         except metadata.PackageNotFoundError:
             pk[name] = None
-    mem = sysctl("hw.memsize")
+    mem = sysctl("hw.memsize") if sys.platform == "darwin" else None
+    lcpu, lram = linux_cpu_ram()
     return {"python": sys.version, "executable": sys.executable, "packages": pk,
             "machine": {"platform": platform.platform(), "machine": platform.machine(),
-                        "cpu": sysctl("machdep.cpu.brand_string") or platform.processor(),
-                        "cpus": os.cpu_count(), "ram_gb": round(int(mem) / 1024 ** 3, 1) if mem else None},
+                        "cpu": (sysctl("machdep.cpu.brand_string") if sys.platform == "darwin" else lcpu) or platform.processor(),
+                        "cpus": os.cpu_count(), "ram_gb": round(int(mem) / 1024 ** 3, 1) if mem else lram},
             "venv_size_mb": du_mb(sys.prefix)}
 
 
@@ -107,7 +123,7 @@ def download():
     return round(time.perf_counter() - t, 1)
 
 
-def worker(pdf, out_dir):
+def worker(pdf, out_dir, threads=4):
     os.environ["HF_HUB_OFFLINE"] = "1"          # no network during conversion: models must already be local
     os.environ["TRANSFORMERS_OFFLINE"] = "1"
     rec = {"pdf": pdf.name, "sha256": hashlib.sha256(pdf.read_bytes()).hexdigest()}
@@ -122,7 +138,7 @@ def worker(pdf, out_dir):
         do_code_enrichment=False, do_picture_classification=False, do_picture_description=False,
         do_chart_extraction=False, extract_form_fields=False, generate_page_images=False,
         generate_picture_images=False, generate_table_images=False, enable_remote_services=False,
-        allow_external_plugins=False, accelerator_options=AcceleratorOptions(device="cpu", num_threads=4))
+        allow_external_plugins=False, accelerator_options=AcceleratorOptions(device="cpu", num_threads=threads))
     rec["pipeline_options"] = opts.model_dump(mode="json")
     conv = DocumentConverter(format_options={InputFormat.PDF: PdfFormatOption(pipeline_options=opts)})
     t = time.perf_counter()
@@ -154,14 +170,16 @@ def main():
     ap.add_argument("pdfs", nargs="*")
     ap.add_argument("--out", default=str(Path.home() / "paperlens_runs"))
     ap.add_argument("--worker", nargs=2, metavar=("PDF", "OUT_DIR"))
+    ap.add_argument("--threads", type=int, default=4, help="CPU threads for Docling (4 on my Mac; the number of cores on a server)")
+    ap.add_argument("--tag", default="", help="label in the run folder name, e.g. oracle")
     a = ap.parse_args()
     if a.worker:
-        worker(Path(a.worker[0]), Path(a.worker[1]))
+        worker(Path(a.worker[0]), Path(a.worker[1]), a.threads)
         return
     assert metadata.version("docling") == DOCLING_VERSION, f"expected docling {DOCLING_VERSION}"
-    out = Path(a.out).expanduser() / f"docling_D_{datetime.now():%Y%m%d-%H%M%S}"
+    out = Path(a.out).expanduser() / f"docling_D_{a.tag + '_' if a.tag else ''}{datetime.now():%Y%m%d-%H%M%S}"
     out.mkdir(parents=True)
-    run = {"started": datetime.now().isoformat(timespec="seconds"), "setup": setup_record(),
+    run = {"started": datetime.now().isoformat(timespec="seconds"), "setup": setup_record(), "threads": a.threads,
            "measurement": ("wall-clock time with time.perf_counter; peak resident set size (ru_maxrss) of each worker "
                            "process, read inside the worker (RUSAGE_SELF, includes its threads) and of any child "
                            "processes it started (RUSAGE_CHILDREN), and by the parent for all workers. Model loading is "
@@ -178,7 +196,8 @@ def main():
     for p in a.pdfs:
         pdf = Path(p).resolve()
         t = time.perf_counter()
-        r = subprocess.run([sys.executable, __file__, "--worker", str(pdf), str(out)], capture_output=True, text=True)
+        r = subprocess.run([sys.executable, __file__, "--worker", str(pdf), str(out), "--threads", str(a.threads)],
+                           capture_output=True, text=True)
         wall = round(time.perf_counter() - t, 1)
         (out / f"{pdf.stem}.worker.log").write_text(r.stdout + "\n--- stderr ---\n" + r.stderr)
         rec = json.loads((out / f"{pdf.stem}.worker.json").read_text()) if r.returncode == 0 else {"pdf": pdf.name}
