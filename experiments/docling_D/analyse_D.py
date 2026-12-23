@@ -124,6 +124,8 @@ def build_d(doc):
         lab = item.label
         layer = getattr(item, "content_layer", ContentLayer.BODY)
         text = (getattr(item, "text", "") or "").strip()
+        if not text and lab == DocItemLabel.FORMULA:
+            text = (getattr(item, "orig", "") or "").strip()   # formula enrichment is off: keep the PDF's own text
         rec = {"ref": ref, "label": lab.value, "layer": str(layer.value if hasattr(layer, "value") else layer),
                "pages": pages_of(item), "text": text[:300]}
         raw.append(rec)
