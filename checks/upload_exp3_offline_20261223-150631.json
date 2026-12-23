@@ -1,0 +1,1692 @@
+{
+ "experiment": "Upload experiment 3 (offline)",
+ "run_at": "20261223-150631",
+ "questions": {
+  "U1": {
+   "question": "How does the asymptotic soil water content α0 relate to MAT and MAP across the nine sites?",
+   "answerable": true,
+   "paper": "gong",
+   "B": {
+    "retrieved_ids": [
+     104,
+     99,
+     100,
+     95,
+     101,
+     91,
+     113,
+     108,
+     15,
+     106
+    ],
+    "prompt_chars": 6795,
+    "prompt_sha": "7376b9c70d93b767",
+    "duplicated_chars": 0,
+    "elements": {
+     "E1 strong negative correlation of α0 with MAT": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 3,
+      "support": [
+       100
+      ]
+     },
+     "E2 MAP weakly correlated with median α0": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 3,
+      "support": [
+       100
+      ]
+     }
+    },
+    "covered": 2,
+    "elements_total": 2
+   },
+   "B2": {
+    "retrieved_ids": [
+     104,
+     99,
+     100,
+     95,
+     101,
+     91,
+     113,
+     108,
+     15,
+     106
+    ],
+    "prompt_chars": 6795,
+    "prompt_sha": "7376b9c70d93b767",
+    "duplicated_chars": 0,
+    "elements": {
+     "E1 strong negative correlation of α0 with MAT": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 3,
+      "support": [
+       100
+      ]
+     },
+     "E2 MAP weakly correlated with median α0": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 3,
+      "support": [
+       100
+      ]
+     }
+    },
+    "covered": 2,
+    "elements_total": 2,
+    "prompt_growth_vs_B": 0.0,
+    "prompt_differs_from_B": false
+   },
+   "C": {
+    "retrieved_ids": [
+     99,
+     104,
+     108,
+     100,
+     95,
+     101,
+     91,
+     113,
+     15,
+     105
+    ],
+    "prompt_chars": 7835,
+    "prompt_sha": "076349ecca17756e",
+    "duplicated_chars": 314,
+    "elements": {
+     "E1 strong negative correlation of α0 with MAT": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 4,
+      "support": [
+       100
+      ]
+     },
+     "E2 MAP weakly correlated with median α0": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 4,
+      "support": [
+       100
+      ]
+     }
+    },
+    "covered": 2,
+    "elements_total": 2,
+    "prompt_growth_vs_B": 0.153,
+    "prompt_differs_from_B": true
+   }
+  },
+  "U2": {
+   "question": "What does the parameter ω describe in the drydown model?",
+   "answerable": true,
+   "paper": "gong",
+   "B": {
+    "retrieved_ids": [
+     124,
+     87,
+     75,
+     71,
+     125,
+     70,
+     113,
+     95,
+     129,
+     84
+    ],
+    "prompt_chars": 7030,
+    "prompt_sha": "905ccebb22b57daf",
+    "duplicated_chars": 0,
+    "elements": {
+     "E1 temporal e-folding decay": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 4,
+      "support": [
+       71
+      ]
+     },
+     "E2 time to drop to 1/e of initial level": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 4,
+      "support": [
+       71
+      ]
+     }
+    },
+    "covered": 2,
+    "elements_total": 2
+   },
+   "B2": {
+    "retrieved_ids": [
+     124,
+     87,
+     75,
+     71,
+     125,
+     70,
+     113,
+     95,
+     129,
+     84
+    ],
+    "prompt_chars": 7030,
+    "prompt_sha": "905ccebb22b57daf",
+    "duplicated_chars": 0,
+    "elements": {
+     "E1 temporal e-folding decay": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 4,
+      "support": [
+       71
+      ]
+     },
+     "E2 time to drop to 1/e of initial level": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 4,
+      "support": [
+       71
+      ]
+     }
+    },
+    "covered": 2,
+    "elements_total": 2,
+    "prompt_growth_vs_B": 0.0,
+    "prompt_differs_from_B": false
+   },
+   "C": {
+    "retrieved_ids": [
+     124,
+     70,
+     71,
+     75,
+     87,
+     125,
+     129,
+     113,
+     84,
+     95
+    ],
+    "prompt_chars": 7834,
+    "prompt_sha": "1a3244fe6507e2f6",
+    "duplicated_chars": 131,
+    "elements": {
+     "E1 temporal e-folding decay": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 3,
+      "support": [
+       71
+      ]
+     },
+     "E2 time to drop to 1/e of initial level": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 3,
+      "support": [
+       71
+      ]
+     }
+    },
+    "covered": 2,
+    "elements_total": 2,
+    "prompt_growth_vs_B": 0.114,
+    "prompt_differs_from_B": true
+   }
+  },
+  "U3": {
+   "question": "How much did each soil moisture sensor cost?",
+   "answerable": false,
+   "paper": "gong",
+   "B": {
+    "retrieved_ids": [
+     139,
+     10,
+     175,
+     69,
+     6,
+     2,
+     73,
+     14,
+     82,
+     90
+    ],
+    "prompt_chars": 7574,
+    "prompt_sha": "4cb641a69f4038ea",
+    "duplicated_chars": 0,
+    "related_passages_rank": {
+     "sensing costs fell (p1)": 5,
+     "cost-effective monitoring (discussion)": null,
+     "probe type (p2)": 8
+    }
+   },
+   "B2": {
+    "retrieved_ids": [
+     139,
+     10,
+     175,
+     69,
+     6,
+     2,
+     73,
+     14,
+     82,
+     90
+    ],
+    "prompt_chars": 7574,
+    "prompt_sha": "4cb641a69f4038ea",
+    "duplicated_chars": 0,
+    "related_passages_rank": {
+     "sensing costs fell (p1)": 5,
+     "cost-effective monitoring (discussion)": null,
+     "probe type (p2)": 8
+    },
+    "prompt_growth_vs_B": 0.0,
+    "prompt_differs_from_B": false
+   },
+   "C": {
+    "retrieved_ids": [
+     6,
+     139,
+     175,
+     10,
+     11,
+     69,
+     73,
+     2,
+     94,
+     5
+    ],
+    "prompt_chars": 8324,
+    "prompt_sha": "a25a8ac7e4a96e8e",
+    "duplicated_chars": 413,
+    "related_passages_rank": {
+     "sensing costs fell (p1)": 1,
+     "cost-effective monitoring (discussion)": null,
+     "probe type (p2)": null
+    },
+    "prompt_growth_vs_B": 0.099,
+    "prompt_differs_from_B": true
+   }
+  },
+  "U4": {
+   "question": "Why does the precision of general VLMs fall on Table-arXiv and Table-BRGM, but not on PubTables?",
+   "answerable": true,
+   "paper": "soric",
+   "B": {
+    "retrieved_ids": [
+     108,
+     105,
+     112,
+     119,
+     109,
+     107,
+     21,
+     77,
+     74,
+     71
+    ],
+    "prompt_chars": 7735,
+    "prompt_sha": "3fb69d7705ce38a3",
+    "duplicated_chars": 0,
+    "elements": {
+     "E1 pages without tables": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 1,
+      "support": [
+       108
+      ]
+     },
+     "E2 VLMs predict on almost every page, many FP": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 1,
+      "support": [
+       108
+      ]
+     },
+     "E3 PubTables only pages with tables": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 1,
+      "support": [
+       108
+      ]
+     }
+    },
+    "covered": 3,
+    "elements_total": 3
+   },
+   "B2": {
+    "retrieved_ids": [
+     108,
+     105,
+     112,
+     119,
+     109,
+     107,
+     21,
+     77,
+     74,
+     71
+    ],
+    "prompt_chars": 7735,
+    "prompt_sha": "3fb69d7705ce38a3",
+    "duplicated_chars": 0,
+    "elements": {
+     "E1 pages without tables": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 1,
+      "support": [
+       108
+      ]
+     },
+     "E2 VLMs predict on almost every page, many FP": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 1,
+      "support": [
+       108
+      ]
+     },
+     "E3 PubTables only pages with tables": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 1,
+      "support": [
+       108
+      ]
+     }
+    },
+    "covered": 3,
+    "elements_total": 3,
+    "prompt_growth_vs_B": 0.0,
+    "prompt_differs_from_B": false
+   },
+   "C": {
+    "retrieved_ids": [
+     105,
+     108,
+     109,
+     119,
+     107,
+     61,
+     112,
+     77,
+     62,
+     21
+    ],
+    "prompt_chars": 8706,
+    "prompt_sha": "ce43d6dbccc8ba96",
+    "duplicated_chars": 351,
+    "elements": {
+     "E1 pages without tables": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 2,
+      "support": [
+       108
+      ]
+     },
+     "E2 VLMs predict on almost every page, many FP": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 2,
+      "support": [
+       108
+      ]
+     },
+     "E3 PubTables only pages with tables": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 2,
+      "support": [
+       108
+      ]
+     }
+    },
+    "covered": 3,
+    "elements_total": 3,
+    "prompt_growth_vs_B": 0.126,
+    "prompt_differs_from_B": true
+   }
+  },
+  "U5": {
+   "question": "How much did API inference cost for GPT-4.1 and Gemini 2.5 Pro?",
+   "answerable": true,
+   "paper": "soric",
+   "B": {
+    "retrieved_ids": [
+     58,
+     44,
+     109,
+     156,
+     65,
+     102,
+     41,
+     91,
+     110,
+     129
+    ],
+    "prompt_chars": 7212,
+    "prompt_sha": "697af1e61751c090",
+    "duplicated_chars": 0,
+    "elements": {
+     "E1 320 USD GPT-4.1": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 1,
+      "support": [
+       58
+      ]
+     },
+     "E2 1 200 USD Gemini 2.5 Pro": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 1,
+      "support": [
+       58
+      ]
+     }
+    },
+    "covered": 2,
+    "elements_total": 2
+   },
+   "B2": {
+    "retrieved_ids": [
+     58,
+     44,
+     109,
+     156,
+     65,
+     102,
+     41,
+     91,
+     110,
+     129
+    ],
+    "prompt_chars": 7212,
+    "prompt_sha": "697af1e61751c090",
+    "duplicated_chars": 0,
+    "elements": {
+     "E1 320 USD GPT-4.1": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 1,
+      "support": [
+       58
+      ]
+     },
+     "E2 1 200 USD Gemini 2.5 Pro": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 1,
+      "support": [
+       58
+      ]
+     }
+    },
+    "covered": 2,
+    "elements_total": 2,
+    "prompt_growth_vs_B": 0.0,
+    "prompt_differs_from_B": false
+   },
+   "C": {
+    "retrieved_ids": [
+     59,
+     58,
+     44,
+     66,
+     103,
+     109,
+     102,
+     111,
+     156,
+     65
+    ],
+    "prompt_chars": 6827,
+    "prompt_sha": "945c735de51addce",
+    "duplicated_chars": 314,
+    "elements": {
+     "E1 320 USD GPT-4.1": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 1,
+      "support": [
+       59
+      ]
+     },
+     "E2 1 200 USD Gemini 2.5 Pro": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 1,
+      "support": [
+       59
+      ]
+     }
+    },
+    "covered": 2,
+    "elements_total": 2,
+    "prompt_growth_vs_B": -0.053,
+    "prompt_differs_from_B": true
+   }
+  },
+  "U6": {
+   "question": "What was the inter-annotator agreement for the Table-BRGM annotations?",
+   "answerable": false,
+   "paper": "soric",
+   "B": {
+    "retrieved_ids": [
+     124,
+     38,
+     22,
+     37,
+     27,
+     105,
+     93,
+     111,
+     11,
+     102
+    ],
+    "prompt_chars": 7897,
+    "prompt_sha": "36d6d49fdb3e48ee",
+    "duplicated_chars": 0,
+    "related_passages_rank": {
+     "manually annotated, high quality (p3)": 2
+    }
+   },
+   "B2": {
+    "retrieved_ids": [
+     124,
+     38,
+     22,
+     37,
+     27,
+     105,
+     93,
+     111,
+     11,
+     102
+    ],
+    "prompt_chars": 7897,
+    "prompt_sha": "36d6d49fdb3e48ee",
+    "duplicated_chars": 0,
+    "related_passages_rank": {
+     "manually annotated, high quality (p3)": 2
+    },
+    "prompt_growth_vs_B": 0.0,
+    "prompt_differs_from_B": false
+   },
+   "C": {
+    "retrieved_ids": [
+     38,
+     124,
+     37,
+     105,
+     103,
+     102,
+     111,
+     27,
+     30,
+     119
+    ],
+    "prompt_chars": 7958,
+    "prompt_sha": "87feb88c6d48d3b6",
+    "duplicated_chars": 519,
+    "related_passages_rank": {
+     "manually annotated, high quality (p3)": 1
+    },
+    "prompt_growth_vs_B": 0.008,
+    "prompt_differs_from_B": true
+   }
+  },
+  "#30": {
+   "question": "What method is used to initialize the word embeddings?",
+   "answerable": true,
+   "paper": "#30",
+   "B": {
+    "retrieved_ids": [
+     31,
+     35,
+     59,
+     37,
+     27,
+     23,
+     3,
+     40,
+     45,
+     47
+    ],
+    "prompt_chars": 6811,
+    "prompt_sha": "c2a315a9090edcc0",
+    "duplicated_chars": 0,
+    "elements": {
+     "E1 random initialisation": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 3,
+      "support": [
+       59
+      ]
+     },
+     "E2 uniform distribution": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 3,
+      "support": [
+       59
+      ]
+     }
+    },
+    "covered": 2,
+    "elements_total": 2
+   },
+   "B2": {
+    "retrieved_ids": [
+     31,
+     35,
+     59,
+     37,
+     27,
+     23,
+     3,
+     40,
+     45,
+     47
+    ],
+    "prompt_chars": 6811,
+    "prompt_sha": "c2a315a9090edcc0",
+    "duplicated_chars": 0,
+    "elements": {
+     "E1 random initialisation": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 3,
+      "support": [
+       59
+      ]
+     },
+     "E2 uniform distribution": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 3,
+      "support": [
+       59
+      ]
+     }
+    },
+    "covered": 2,
+    "elements_total": 2,
+    "prompt_growth_vs_B": 0.0,
+    "prompt_differs_from_B": false
+   },
+   "C": {
+    "retrieved_ids": [
+     32,
+     31,
+     59,
+     35,
+     27,
+     3,
+     47,
+     37,
+     45,
+     13
+    ],
+    "prompt_chars": 6203,
+    "prompt_sha": "b96128598ca55f56",
+    "duplicated_chars": 191,
+    "elements": {
+     "E1 random initialisation": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 3,
+      "support": [
+       59
+      ]
+     },
+     "E2 uniform distribution": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 3,
+      "support": [
+       59
+      ]
+     }
+    },
+    "covered": 2,
+    "elements_total": 2,
+    "prompt_growth_vs_B": -0.089,
+    "prompt_differs_from_B": true
+   }
+  },
+  "#0": {
+   "question": "Were all annotators native English speakers in the pilot evaluation and in the main evaluation?",
+   "answerable": true,
+   "paper": "#0",
+   "B": {
+    "retrieved_ids": [
+     42,
+     36,
+     38,
+     44,
+     101,
+     51,
+     22,
+     37,
+     70,
+     45
+    ],
+    "prompt_chars": 5527,
+    "prompt_sha": "94f2819cf7c3c067",
+    "duplicated_chars": 0,
+    "elements": {
+     "E1 all pilot annotators native English speakers": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 2,
+      "support": [
+       36
+      ]
+     },
+     "E2 not all main-evaluation annotators native English speakers": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 1,
+      "support": [
+       42
+      ]
+     }
+    },
+    "covered": 2,
+    "elements_total": 2
+   },
+   "B2": {
+    "retrieved_ids": [
+     42,
+     36,
+     38,
+     44,
+     101,
+     51,
+     22,
+     37,
+     70,
+     45
+    ],
+    "prompt_chars": 5527,
+    "prompt_sha": "94f2819cf7c3c067",
+    "duplicated_chars": 0,
+    "elements": {
+     "E1 all pilot annotators native English speakers": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 2,
+      "support": [
+       36
+      ]
+     },
+     "E2 not all main-evaluation annotators native English speakers": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 1,
+      "support": [
+       42
+      ]
+     }
+    },
+    "covered": 2,
+    "elements_total": 2,
+    "prompt_growth_vs_B": 0.0,
+    "prompt_differs_from_B": false
+   },
+   "C": {
+    "retrieved_ids": [
+     42,
+     38,
+     36,
+     37,
+     44,
+     43,
+     45,
+     46,
+     27,
+     101
+    ],
+    "prompt_chars": 7412,
+    "prompt_sha": "78dc692d8b45da1e",
+    "duplicated_chars": 632,
+    "elements": {
+     "E1 all pilot annotators native English speakers": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 3,
+      "support": [
+       36
+      ]
+     },
+     "E2 not all main-evaluation annotators native English speakers": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 1,
+      "support": [
+       42
+      ]
+     }
+    },
+    "covered": 2,
+    "elements_total": 2,
+    "prompt_growth_vs_B": 0.341,
+    "prompt_differs_from_B": true
+   }
+  },
+  "A1": {
+   "question": "What encoder and decoder does the model use?",
+   "answerable": true,
+   "paper": "#30",
+   "B": {
+    "retrieved_ids": [
+     32,
+     37,
+     25,
+     86,
+     31,
+     17,
+     27,
+     26,
+     39,
+     87
+    ],
+    "prompt_chars": 6325,
+    "prompt_sha": "f50c24e782e85893",
+    "duplicated_chars": 0,
+    "elements": {
+     "E1 bidirectional GRU encoder": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 9,
+      "support": [
+       39
+      ]
+     },
+     "E2 forward GRU decoder": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 9,
+      "support": [
+       39
+      ]
+     }
+    },
+    "covered": 2,
+    "elements_total": 2
+   },
+   "B2": {
+    "retrieved_ids": [
+     32,
+     37,
+     25,
+     86,
+     31,
+     17,
+     27,
+     26,
+     39,
+     87
+    ],
+    "prompt_chars": 6325,
+    "prompt_sha": "f50c24e782e85893",
+    "duplicated_chars": 0,
+    "elements": {
+     "E1 bidirectional GRU encoder": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 9,
+      "support": [
+       39
+      ]
+     },
+     "E2 forward GRU decoder": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 9,
+      "support": [
+       39
+      ]
+     }
+    },
+    "covered": 2,
+    "elements_total": 2,
+    "prompt_growth_vs_B": 0.0,
+    "prompt_differs_from_B": false
+   },
+   "C": {
+    "retrieved_ids": [
+     32,
+     37,
+     31,
+     27,
+     25,
+     39,
+     86,
+     87,
+     92,
+     17
+    ],
+    "prompt_chars": 6473,
+    "prompt_sha": "d7e3937baa8d06d1",
+    "duplicated_chars": 191,
+    "elements": {
+     "E1 bidirectional GRU encoder": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 6,
+      "support": [
+       39
+      ]
+     },
+     "E2 forward GRU decoder": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 6,
+      "support": [
+       39
+      ]
+     }
+    },
+    "covered": 2,
+    "elements_total": 2,
+    "prompt_growth_vs_B": 0.023,
+    "prompt_differs_from_B": true
+   }
+  },
+  "A2": {
+   "question": "How large is the KP20k test dataset and where do its articles come from?",
+   "answerable": true,
+   "paper": "#30",
+   "B": {
+    "retrieved_ids": [
+     50,
+     57,
+     51,
+     80,
+     49,
+     81,
+     31,
+     66,
+     85,
+     47
+    ],
+    "prompt_chars": 6825,
+    "prompt_sha": "8a57d8393874dc66",
+    "duplicated_chars": 0,
+    "elements": {
+     "E1 20,000 computer-science articles": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 2,
+      "support": [
+       57
+      ]
+     },
+     "E2 randomly selected from 567,830 articles": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 2,
+      "support": [
+       57
+      ]
+     }
+    },
+    "covered": 2,
+    "elements_total": 2
+   },
+   "B2": {
+    "retrieved_ids": [
+     50,
+     57,
+     51,
+     80,
+     49,
+     81,
+     31,
+     66,
+     85,
+     47
+    ],
+    "prompt_chars": 6825,
+    "prompt_sha": "8a57d8393874dc66",
+    "duplicated_chars": 0,
+    "elements": {
+     "E1 20,000 computer-science articles": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 2,
+      "support": [
+       57
+      ]
+     },
+     "E2 randomly selected from 567,830 articles": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 2,
+      "support": [
+       57
+      ]
+     }
+    },
+    "covered": 2,
+    "elements_total": 2,
+    "prompt_growth_vs_B": 0.0,
+    "prompt_differs_from_B": false
+   },
+   "C": {
+    "retrieved_ids": [
+     50,
+     57,
+     51,
+     81,
+     80,
+     49,
+     32,
+     55,
+     56,
+     31
+    ],
+    "prompt_chars": 6795,
+    "prompt_sha": "7ddb5a101155625e",
+    "duplicated_chars": 693,
+    "elements": {
+     "E1 20,000 computer-science articles": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 2,
+      "support": [
+       57
+      ]
+     },
+     "E2 randomly selected from 567,830 articles": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 2,
+      "support": [
+       57
+      ]
+     }
+    },
+    "covered": 2,
+    "elements_total": 2,
+    "prompt_growth_vs_B": -0.004,
+    "prompt_differs_from_B": true
+   }
+  },
+  "A3": {
+   "question": "On average, what share of absent keyphrases does CopyRNN recall in its top 10 and top 50 predictions?",
+   "answerable": true,
+   "paper": "#30",
+   "B": {
+    "retrieved_ids": [
+     75,
+     72,
+     76,
+     65,
+     88,
+     74,
+     22,
+     59,
+     69,
+     13
+    ],
+    "prompt_chars": 6432,
+    "prompt_sha": "fc565049b3ccd7ca",
+    "duplicated_chars": 0,
+    "elements": {
+     "E1 about 8% at top 10": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 1,
+      "support": [
+       75
+      ]
+     },
+     "E2 15% at top 50": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 3,
+      "support": [
+       76
+      ]
+     }
+    },
+    "covered": 2,
+    "elements_total": 2,
+    "whole_sentence_in_one_retrieved_passage": false
+   },
+   "B2": {
+    "retrieved_ids": [
+     75,
+     72,
+     65,
+     88,
+     74,
+     22,
+     59,
+     69,
+     13,
+     71
+    ],
+    "prompt_chars": 6887,
+    "prompt_sha": "c8de1a2a5ca4c6e9",
+    "duplicated_chars": 0,
+    "elements": {
+     "E1 about 8% at top 10": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 1,
+      "support": [
+       75
+      ]
+     },
+     "E2 15% at top 50": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 1,
+      "support": [
+       75
+      ]
+     }
+    },
+    "covered": 2,
+    "elements_total": 2,
+    "whole_sentence_in_one_retrieved_passage": true,
+    "prompt_growth_vs_B": 0.071,
+    "prompt_differs_from_B": true
+   },
+   "C": {
+    "retrieved_ids": [
+     75,
+     76,
+     72,
+     65,
+     59,
+     74,
+     70,
+     71,
+     88,
+     69
+    ],
+    "prompt_chars": 7240,
+    "prompt_sha": "8de4909013db02b0",
+    "duplicated_chars": 676,
+    "elements": {
+     "E1 about 8% at top 10": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 1,
+      "support": [
+       75
+      ]
+     },
+     "E2 15% at top 50": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 2,
+      "support": [
+       76
+      ]
+     }
+    },
+    "covered": 2,
+    "elements_total": 2,
+    "whole_sentence_in_one_retrieved_passage": true,
+    "prompt_growth_vs_B": 0.126,
+    "prompt_differs_from_B": true
+   }
+  },
+  "A4": {
+   "question": "What initial learning rate was used with the Adam optimizer?",
+   "answerable": true,
+   "paper": "#30",
+   "B": {
+    "retrieved_ids": [
+     59,
+     3,
+     111,
+     23,
+     56,
+     53,
+     25,
+     39,
+     9,
+     136
+    ],
+    "prompt_chars": 6114,
+    "prompt_sha": "45dfcba0b3bda148",
+    "duplicated_chars": 0,
+    "elements": {
+     "E1 initial learning rate (damaged exponent)": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 1,
+      "support": [
+       59
+      ]
+     }
+    },
+    "covered": 1,
+    "elements_total": 1
+   },
+   "B2": {
+    "retrieved_ids": [
+     59,
+     3,
+     111,
+     23,
+     56,
+     53,
+     25,
+     39,
+     9,
+     136
+    ],
+    "prompt_chars": 6114,
+    "prompt_sha": "45dfcba0b3bda148",
+    "duplicated_chars": 0,
+    "elements": {
+     "E1 initial learning rate (damaged exponent)": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 1,
+      "support": [
+       59
+      ]
+     }
+    },
+    "covered": 1,
+    "elements_total": 1,
+    "prompt_growth_vs_B": 0.0,
+    "prompt_differs_from_B": false
+   },
+   "C": {
+    "retrieved_ids": [
+     59,
+     57,
+     3,
+     53,
+     39,
+     32,
+     23,
+     56,
+     111,
+     25
+    ],
+    "prompt_chars": 7461,
+    "prompt_sha": "d206e5096be1d7e2",
+    "duplicated_chars": 102,
+    "elements": {
+     "E1 initial learning rate (damaged exponent)": {
+      "covered": true,
+      "one_passage": true,
+      "rank": 1,
+      "support": [
+       59
+      ]
+     }
+    },
+    "covered": 1,
+    "elements_total": 1,
+    "prompt_growth_vs_B": 0.22,
+    "prompt_differs_from_B": true
+   }
+  },
+  "N1": {
+   "question": "How many GPU hours did it take to train CopyRNN?",
+   "answerable": false,
+   "paper": "#30",
+   "B": {
+    "retrieved_ids": [
+     53,
+     57,
+     83,
+     72,
+     25,
+     69,
+     3,
+     71,
+     76,
+     8
+    ],
+    "prompt_chars": 7464,
+    "prompt_sha": "76e9295ad32ca210",
+    "duplicated_chars": 0,
+    "related_passages_rank": {
+     "training stopped at convergence": null
+    }
+   },
+   "B2": {
+    "retrieved_ids": [
+     53,
+     57,
+     83,
+     72,
+     25,
+     69,
+     3,
+     75,
+     71,
+     8
+    ],
+    "prompt_chars": 7499,
+    "prompt_sha": "ac558ec5b5cc2374",
+    "duplicated_chars": 0,
+    "related_passages_rank": {
+     "training stopped at convergence": null
+    },
+    "prompt_growth_vs_B": 0.005,
+    "prompt_differs_from_B": true
+   },
+   "C": {
+    "retrieved_ids": [
+     54,
+     53,
+     57,
+     72,
+     83,
+     25,
+     3,
+     76,
+     69,
+     55
+    ],
+    "prompt_chars": 7760,
+    "prompt_sha": "cae083caa6f62656",
+    "duplicated_chars": 408,
+    "related_passages_rank": {
+     "training stopped at convergence": null
+    },
+    "prompt_growth_vs_B": 0.04,
+    "prompt_differs_from_B": true
+   }
+  },
+  "N2": {
+   "question": "Which statistical significance test did the authors use to show that CopyRNN significantly outperforms the baselines?",
+   "answerable": false,
+   "paper": "#30",
+   "B": {
+    "retrieved_ids": [
+     18,
+     69,
+     76,
+     50,
+     53,
+     75,
+     10,
+     54,
+     6,
+     80
+    ],
+    "prompt_chars": 7119,
+    "prompt_sha": "8b364abcdd66bf64",
+    "duplicated_chars": 0,
+    "related_passages_rank": {
+     "'significantly outperforms' claim": 2
+    }
+   },
+   "B2": {
+    "retrieved_ids": [
+     18,
+     69,
+     75,
+     50,
+     53,
+     10,
+     54,
+     6,
+     80,
+     57
+    ],
+    "prompt_chars": 7554,
+    "prompt_sha": "69cc1ebfc3803be9",
+    "duplicated_chars": 0,
+    "related_passages_rank": {
+     "'significantly outperforms' claim": 2
+    },
+    "prompt_growth_vs_B": 0.061,
+    "prompt_differs_from_B": true
+   },
+   "C": {
+    "retrieved_ids": [
+     70,
+     19,
+     69,
+     18,
+     76,
+     54,
+     50,
+     81,
+     75,
+     10
+    ],
+    "prompt_chars": 8439,
+    "prompt_sha": "8111b24111712e00",
+    "duplicated_chars": 608,
+    "related_passages_rank": {
+     "'significantly outperforms' claim": 3
+    },
+    "prompt_growth_vs_B": 0.185,
+    "prompt_differs_from_B": true
+   }
+  },
+  "N3": {
+   "question": "What did the human judges think of the quality of the predicted keyphrases?",
+   "answerable": false,
+   "paper": "#30",
+   "B": {
+    "retrieved_ids": [
+     91,
+     15,
+     63,
+     54,
+     75,
+     72,
+     83,
+     6,
+     37,
+     71
+    ],
+    "prompt_chars": 6108,
+    "prompt_sha": "99d0d4f92ad15b19",
+    "duplicated_chars": 0,
+    "related_passages_rank": {
+     "human judges only future work": 1
+    }
+   },
+   "B2": {
+    "retrieved_ids": [
+     91,
+     15,
+     63,
+     54,
+     72,
+     83,
+     6,
+     37,
+     71,
+     75
+    ],
+    "prompt_chars": 6855,
+    "prompt_sha": "b6ac6ba68a94f528",
+    "duplicated_chars": 0,
+    "related_passages_rank": {
+     "human judges only future work": 1
+    },
+    "prompt_growth_vs_B": 0.122,
+    "prompt_differs_from_B": true
+   },
+   "C": {
+    "retrieved_ids": [
+     92,
+     91,
+     15,
+     54,
+     63,
+     55,
+     75,
+     72,
+     83,
+     6
+    ],
+    "prompt_chars": 6500,
+    "prompt_sha": "0666998e3fc042f0",
+    "duplicated_chars": 342,
+    "related_passages_rank": {
+     "human judges only future work": 2
+    },
+    "prompt_growth_vs_B": 0.064,
+    "prompt_differs_from_B": true
+   }
+  },
+  "N4": {
+   "question": "Why did the authors choose a Transformer encoder instead of an RNN?",
+   "answerable": false,
+   "paper": "#30",
+   "B": {
+    "retrieved_ids": [
+     32,
+     27,
+     87,
+     10,
+     59,
+     71,
+     39,
+     54,
+     25,
+     33
+    ],
+    "prompt_chars": 6804,
+    "prompt_sha": "dca2ceba99f950df",
+    "duplicated_chars": 0,
+    "related_passages_rank": {
+     "GRU encoder (corrects the premise)": 7
+    }
+   },
+   "B2": {
+    "retrieved_ids": [
+     32,
+     27,
+     87,
+     10,
+     59,
+     71,
+     39,
+     54,
+     25,
+     33
+    ],
+    "prompt_chars": 6804,
+    "prompt_sha": "dca2ceba99f950df",
+    "duplicated_chars": 0,
+    "related_passages_rank": {
+     "GRU encoder (corrects the premise)": 7
+    },
+    "prompt_growth_vs_B": 0.0,
+    "prompt_differs_from_B": false
+   },
+   "C": {
+    "retrieved_ids": [
+     32,
+     27,
+     33,
+     59,
+     87,
+     54,
+     39,
+     10,
+     55,
+     71
+    ],
+    "prompt_chars": 7503,
+    "prompt_sha": "711f2cbf986d9cdc",
+    "duplicated_chars": 280,
+    "related_passages_rank": {
+     "GRU encoder (corrects the premise)": 7
+    },
+    "prompt_growth_vs_B": 0.103,
+    "prompt_differs_from_B": true
+   }
+  },
+  "N5": {
+   "question": "How does CopyRNN compare with later BERT-based keyphrase generation models?",
+   "answerable": false,
+   "paper": "#30",
+   "B": {
+    "retrieved_ids": [
+     76,
+     32,
+     27,
+     65,
+     75,
+     15,
+     80,
+     71,
+     17,
+     59
+    ],
+    "prompt_chars": 6899,
+    "prompt_sha": "f5bfdff3efa4f4d7",
+    "duplicated_chars": 0,
+    "related_passages_rank": {}
+   },
+   "B2": {
+    "retrieved_ids": [
+     75,
+     32,
+     27,
+     65,
+     15,
+     80,
+     71,
+     17,
+     59,
+     72
+    ],
+    "prompt_chars": 7444,
+    "prompt_sha": "28f35bd822301b25",
+    "duplicated_chars": 0,
+    "related_passages_rank": {},
+    "prompt_growth_vs_B": 0.079,
+    "prompt_differs_from_B": true
+   },
+   "C": {
+    "retrieved_ids": [
+     76,
+     27,
+     32,
+     4,
+     72,
+     65,
+     15,
+     75,
+     80,
+     53
+    ],
+    "prompt_chars": 7107,
+    "prompt_sha": "9db537987d52c4f7",
+    "duplicated_chars": 177,
+    "related_passages_rank": {},
+    "prompt_growth_vs_B": 0.03,
+    "prompt_differs_from_B": true
+   }
+  }
+ }
+}

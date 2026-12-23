@@ -37,6 +37,8 @@ Extraction version B (upload experiment 1; version A is git tag upload-extractio
     other short bold lines (table headers, figure labels) stay searchable text;
   - each passage records all the pages its text comes from.
 add_overlap() builds version C from B (one copied sentence across suitable prose boundaries).
+extract_paragraphs(..., version="B2") adds one rule for upload experiment 3 only: a sentence ending
+in a number at the end of a page is joined with its continuation on the next page. The app uses B.
 """
 
 import io
@@ -167,6 +169,7 @@ def _prose(text):
     return len(lower) >= 3 and len(lower) >= 0.25 * len(toks)
 
 
+NUMBER_END = re.compile(r"\d[\d.,]*\s*%?$")   # ends in a number, e.g. "around 8%" or "of 0.5"
 OPEN_END = re.compile(r"\b(and|or|of|the|a|an|to|in|for|with|between|by|on|that|which|whereas|while|is|are|was|"
                       r"were|as|from|at|than|its|their|our|this|these|we)$")
 SPACED = re.compile(r"(?:(?<=\s)|^)((?:\S ){9,}\S)(?=\s|$)")
@@ -253,7 +256,7 @@ def _split_long(text):
     return parts
 
 
-def extract_paragraphs(pdf_bytes):
+def extract_paragraphs(pdf_bytes, version=EXTRACTION_VERSION):
     """Returns (title, paragraphs, report). paragraphs: OrderedDict int -> {type, heading, text},
     the same shape as rag_core.load_paper, so the unchanged BM25Retriever and prompts apply."""
     if not pdf_bytes or len(pdf_bytes) > MAX_BYTES:
@@ -299,7 +302,12 @@ def extract_paragraphs(pdf_bytes):
         prev = merged[-1] if merged else None
         if prev is not None:
             ends = prev["text"].endswith((".", "?", "!", ":", '"', "”", ")"))
-            continues = (text[:1].islower() or prev["text"].endswith("-") or bool(OPEN_END.search(prev["text"]))) \
+            # Version B2 (upload experiment 3 only): a sentence that ends in a number at the end of a page,
+            # such as "recall around 8%", continues on the next page.
+            number_break = (version == "B2" and b["page"] == prev["pages"][-1] + 1
+                            and bool(NUMBER_END.search(prev["text"])))
+            continues = (text[:1].islower() or prev["text"].endswith("-") or bool(OPEN_END.search(prev["text"]))
+                         or number_break) \
                 and not FOOTNOTE.match(text)
             aside = lambda m: CAPTION.match(m["text"]) or FOOTNOTE.match(m["text"])  # captions and footnotes
             if continues and cur["prose"] and not ends and prev["prose"] and not aside(prev):
@@ -331,7 +339,7 @@ def extract_paragraphs(pdf_bytes):
                                                "page": m["pages"][0], "pages": sorted(set(m["pages"])),
                                                "prose": m["prose"], "raw": m["raw"], "flags": flags}
     lengths = [len(p["text"]) for p in paragraphs.values()]
-    report = {"extraction_version": EXTRACTION_VERSION, "pages": len(pages), "paragraphs": len(paragraphs),
+    report = {"extraction_version": version, "pages": len(pages), "paragraphs": len(paragraphs),
               "removed": dict(removed),
               "passages_with_undecoded_glyph_codes": sum(bool(p["flags"]) for p in paragraphs.values()),
               "median_chars": statistics.median(lengths) if lengths else 0, "max_chars": max(lengths, default=0)}
