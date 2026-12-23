@@ -116,9 +116,23 @@ def continues(prev, text):
     return bool(text[:1].islower() or text[:1] == "(" or p.endswith("-") or OPEN_END.search(p) or NUMBER_END.search(p))
 
 
-def build_d(doc):
+def _norm_h(t):
+    return re.sub(r"\W+", " ", (t or "").lower()).strip()
+
+
+def build_d(doc, headings="D", title=None):
+    """headings="D": Docling's section headers as they are (D).
+    headings="D2" (heading-association fix, versioned separately on 23 December; passages,
+    IDs, pages and text are identical to D, only the heading field changes):
+      R1  a section header that matches the document title (B's title, >= 80% of its word
+          pairs) or a Docling title item resets the heading to none, instead of becoming the
+          heading of the abstract and Introduction;
+      R2  a section header whose text also appears as a page header or footer (for example
+          "RSC Advances", "Paper") is ignored."""
     raw, passages, furniture, consumed = [], [], [], set()
     heading = None
+    furn_texts = {_norm_h(getattr(it, "text", "")) for it, _ in walk(doc)
+                  if getattr(it, "content_layer", None) == ContentLayer.FURNITURE}
     for item, _ in walk(doc):
         ref = item.self_ref
         lab = item.label
@@ -133,8 +147,18 @@ def build_d(doc):
             furniture.append(rec)
             continue
         if isinstance(item, TitleItem):
+            if headings == "D2":
+                heading = None
             continue
         if isinstance(item, SectionHeaderItem) or lab == DocItemLabel.SECTION_HEADER:
+            if headings == "D2":
+                if title and share(title, text) >= 0.8:
+                    rec["heading_rule"] = "R1 title"
+                    heading = None
+                    continue
+                if _norm_h(text) in furn_texts:
+                    rec["heading_rule"] = "R2 page header"
+                    continue
             heading = text
             continue
         if isinstance(item, TableItem):
