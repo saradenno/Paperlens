@@ -38,6 +38,8 @@ CATEGORIES = {
     61: ["crosses a section heading"], 64: ["crosses a section heading"], 70: ["crosses a section heading"],
     14: ["reading order"], 31: ["reading order"], 36: ["reading order"], 41: ["reading order"],
     52: ["reading order"], 59: ["reading order"], 60: ["reading order"],
+    62: ["reading order"],  # added 23 Dec after the stage-1 inspection aid flagged it: passage 61 mixes the
+                            # Discussion subheading with Conclusion text, so its last sentence is not the text before 62
     95: ["reference list"],
 }
 CAUSES = {

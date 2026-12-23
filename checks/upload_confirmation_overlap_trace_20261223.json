@@ -11,7 +11,7 @@
    "limitations"
   ],
   "copies": 50,
-  "copies_breaking_intended_rule": 31,
+  "copies_breaking_intended_rule": 32,
   "by_category": {
    "caption": [
     13,
@@ -52,7 +52,8 @@
     47,
     52,
     59,
-    60
+    60,
+    62
    ],
    "reference list": [
     95
@@ -1452,8 +1453,10 @@
     "order": 5
    },
    "auto_flags": [],
-   "categories": [],
-   "suitable_under_intended_rule": true
+   "categories": [
+    "reading order"
+   ],
+   "suitable_under_intended_rule": false
   },
   {
    "into_pid": 63,
