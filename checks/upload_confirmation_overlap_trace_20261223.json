@@ -1,0 +1,1627 @@
+{
+ "summary": {
+  "pdf_sha256": "66edec3da645b8df7eb1f23b3cca82bc0396d9699ce189a7123005f678b188bf",
+  "upload_py_sha256": "6b5eb38f41174753dfb41321563ad81221b20f137773f6cce494de7c80d1f967",
+  "passages_B": 96,
+  "headings_detected": [
+   "Conclusion",
+   "Introduction",
+   "None",
+   "References",
+   "limitations"
+  ],
+  "copies": 50,
+  "copies_breaking_intended_rule": 31,
+  "by_category": {
+   "caption": [
+    13,
+    24,
+    25,
+    29,
+    30,
+    53,
+    54
+   ],
+   "formula": [
+    32,
+    33,
+    34,
+    35,
+    39,
+    40
+   ],
+   "heading copied as a sentence": [
+    23,
+    45
+   ],
+   "crosses a section heading": [
+    16,
+    18,
+    22,
+    44,
+    47,
+    61,
+    64,
+    70
+   ],
+   "reading order": [
+    14,
+    31,
+    36,
+    41,
+    47,
+    52,
+    59,
+    60
+   ],
+   "reference list": [
+    95
+   ]
+  },
+  "causes": {
+   "caption": "block classification: CAPTION needs '.' or ':' after the figure number, but this PDF writes 'Fig. 2 RAG-LLM ...', so captions are treated as prose; add_overlap does not check captions at all",
+   "formula": "block classification: _prose counts lower-case words, so formulas written in words pass; this PDF maps '=', '(' and ')' to '¼', 'ð' and 'Þ'",
+   "heading copied as a sentence": "section detection and sentence selection: unnumbered headings are not detected, stay in the text, and _last_sentence picks them because it does not require final punctuation",
+   "crosses a section heading": "section detection: only standard names and numbered headings are detected, so almost the whole paper has the heading 'Introduction' and the same-section check never blocks a copy",
+   "reading order": "reading order: on two-column pages pdfminer puts blocks of the other column (or lines of both columns) between them; overlap copies whatever comes before, including unfinished sentences",
+   "reference list": "eligibility: the reference list is not excluded"
+  },
+  "page4_block_order": [
+   {
+    "order": 0,
+    "column": "left",
+    "x0": 43,
+    "y0": 748,
+    "text": "Paper"
+   },
+   {
+    "order": 1,
+    "column": "right",
+    "x0": 488,
+    "y0": 748,
+    "text": "RSC Advances"
+   },
+   {
+    "order": 2,
+    "column": "left",
+    "x0": 43,
+    "y0": 709,
+    "text": "inferable from retrieved context, scoring from 0 to 1 (higher values i"
+   },
+   {
+    "order": 3,
+    "column": "left",
+    "x0": 62,
+    "y0": 687,
+    "text": "Faithfulness ¼ claims in answer supported by context"
+   },
+   {
+    "order": 4,
+    "column": "left",
+    "x0": 155,
+    "y0": 681,
+    "text": "total claims in answer"
+   },
+   {
+    "order": 5,
+    "column": "right",
+    "x0": 303,
+    "y0": 685,
+    "text": "Gemini-2.5-Flash. This demonstrates that retrieval enhances smaller op"
+   },
+   {
+    "order": 6,
+    "column": "left",
+    "x0": 43,
+    "y0": 581,
+    "text": "(2) BERTScore metric: to compare against the FC metric, we also employ"
+   },
+   {
+    "order": 7,
+    "column": "left",
+    "x0": 43,
+    "y0": 462,
+    "text": "(3) LLM-as-a-judge (LLM Judge) metric: we implemented a custom evaluat"
+   },
+   {
+    "order": 8,
+    "column": "left",
+    "x0": 43,
+    "y0": 378,
+    "text": "(4) Expert human evaluator metric: nine subject matter experts indepen"
+   },
+   {
+    "order": 9,
+    "column": "left",
+    "x0": 43,
+    "y0": 235,
+    "text": "Results Performance patterns across evaluation methods The evaluation "
+   },
+   {
+    "order": 10,
+    "column": "left",
+    "x0": 43,
+    "y0": 211,
+    "text": "Retrieval augmentation impact analysis"
+   },
+   {
+    "order": 11,
+    "column": "left",
+    "x0": 43,
+    "y0": 111,
+    "text": "Human evaluation revealed clear performance hierarchies demonstrating "
+   },
+   {
+    "order": 12,
+    "column": "left",
+    "x0": 43,
+    "y0": 52,
+    "text": "Notably, within the evaluated dataset, the impact of retrieval was mor"
+   },
+   {
+    "order": 13,
+    "column": "right",
+    "x0": 303,
+    "y0": 653,
+    "text": "Automated evaluator alignment analysis"
+   }
+  ],
+  "note": "categories assigned by inspection for this PDF; a copy can have more than one category"
+ },
+ "copies": [
+  {
+   "into_pid": 3,
+   "from_pid": 2,
+   "from_pages": [
+    1
+   ],
+   "heading_in_extraction": null,
+   "copied": "Our analysis of automated evaluators reveals that BERTScore lacks the interpretability and score sensitivity required to distinguish meaningful performance difference, while LLM-as-a-Judge failed to capture retrieval augmentation benefits.",
+   "target_start": "In contrast, RAGAS successfully captured relative performance improvements from retrieval augmentation, identifying performance gains in RAG-augmented systems (",
+   "source_start": "Retrieval-Augmented Generation (RAG) systems increasingly support scientific research, yet evaluating their performance in specialized domains remains challengi",
+   "pdf_position_copied": {
+    "page": 1,
+    "column": "left",
+    "x0": 173,
+    "y0": 407,
+    "order": 9
+   },
+   "pdf_position_target": {
+    "page": 1,
+    "column": "left",
+    "x0": 173,
+    "y0": 407,
+    "order": 9
+   },
+   "auto_flags": [],
+   "categories": [],
+   "suitable_under_intended_rule": true
+  },
+  {
+   "into_pid": 6,
+   "from_pid": 5,
+   "from_pages": [
+    1
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "Applications in elds such as education4,5 and medicine6 have demonstrated their potential for domain-specic tasks, while specialized models such as LLaMP,7 PaperQA8 and PaperQA2 (ref. 9) highlight their promise in scientic applications.",
+   "target_start": "Despite this progress, evaluation remains a major challenge, requiring frameworks capable of assessing not only factual accuracy but also the quality of scienti",
+   "source_start": "The integration of Large Language Models (LLMs) into scientic research workows has accelerated rapidly, yet their evaluation in specialized domains remains me",
+   "pdf_position_copied": {
+    "page": 1,
+    "column": "left",
+    "x0": 43,
+    "y0": 88,
+    "order": 16
+   },
+   "pdf_position_target": {
+    "page": 1,
+    "column": "left",
+    "x0": 43,
+    "y0": 88,
+    "order": 16
+   },
+   "auto_flags": [],
+   "categories": [],
+   "suitable_under_intended_rule": true
+  },
+  {
+   "into_pid": 9,
+   "from_pid": 8,
+   "from_pages": [
+    1
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "Current evaluation approaches vary widely,10–15 with no established methodology for scientic applications where accuracy and precision are critical.",
+   "target_start": "This gap is especially critical in materials science, where accurate knowledge synthesis can directly inuence experimental design and research outcomes.16 Benc",
+   "source_start": "Current evaluation approaches vary widely,10–15 with no established methodology for scientic applications where accuracy and precision are critical.",
+   "pdf_position_copied": {
+    "page": 1,
+    "column": "right",
+    "x0": 303,
+    "y0": 293,
+    "order": 18
+   },
+   "pdf_position_target": {
+    "page": 1,
+    "column": "right",
+    "x0": 303,
+    "y0": 125,
+    "order": 19
+   },
+   "auto_flags": [],
+   "categories": [],
+   "suitable_under_intended_rule": true
+  },
+  {
+   "into_pid": 10,
+   "from_pid": 9,
+   "from_pages": [
+    1
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "The signicance of this shortcoming has been demonstrated in prior work,19 where an LLM chose the correct multiple-choice answer but produced awed reasoning when asked to justify it, highlighting the risk of hallucinated reasoning in open-ended use.",
+   "target_start": "Recent evaluation frameworks, such as RAGAS,20 propose comprehensive assessment of RAG systems through multiple metrics including factual correctness, context r",
+   "source_start": "This gap is especially critical in materials science, where accurate knowledge synthesis can directly inuence experimental design and research outcomes.16 Benc",
+   "pdf_position_copied": {
+    "page": 1,
+    "column": "right",
+    "x0": 303,
+    "y0": 125,
+    "order": 19
+   },
+   "pdf_position_target": {
+    "page": 1,
+    "column": "right",
+    "x0": 303,
+    "y0": 53,
+    "order": 20
+   },
+   "auto_flags": [],
+   "categories": [],
+   "suitable_under_intended_rule": true
+  },
+  {
+   "into_pid": 13,
+   "from_pid": 12,
+   "from_pages": [
+    2
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "Human annotations serve as the benchmark for comparing the reliability and alignment of the automated evaluation metrics, with a focus on assessing the efficacy of RAGAS as a robust evaluation tool for RAG-LLMs.",
+   "target_start": "not been systematically validated in scientic contexts, where the nature of knowledge and the consequences of errors differ signicantly from general applicati",
+   "source_start": "Fig. 1 Overview of the evaluation workflow for assessing the performance of RAG-augmented and baseline LLMs. The figure shows the generation of answers from fou",
+   "pdf_position_copied": {
+    "page": 2,
+    "column": "left",
+    "x0": 43,
+    "y0": 523,
+    "order": 2
+   },
+   "pdf_position_target": {
+    "page": 2,
+    "column": "left",
+    "x0": 43,
+    "y0": 471,
+    "order": 3
+   },
+   "auto_flags": [
+    "caption passage involved",
+    "starts mid-sentence"
+   ],
+   "categories": [
+    "caption"
+   ],
+   "suitable_under_intended_rule": false
+  },
+  {
+   "into_pid": 14,
+   "from_pid": 13,
+   "from_pages": [
+    2
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "not been systematically validated in scientic contexts, where the nature of knowledge and the consequences of errors differ signicantly from general applications.",
+   "target_start": "This study addresses this gap by providing the rst systematic evaluation of automated RAG assessment frameworks in a scientic domain. Using graphene synthesis",
+   "source_start": "not been systematically validated in scientic contexts, where the nature of knowledge and the consequences of errors differ signicantly from general applicati",
+   "pdf_position_copied": {
+    "page": 2,
+    "column": "left",
+    "x0": 43,
+    "y0": 471,
+    "order": 3
+   },
+   "pdf_position_target": {
+    "page": 2,
+    "column": "left",
+    "x0": 43,
+    "y0": 267,
+    "order": 4
+   },
+   "auto_flags": [
+    "starts mid-sentence"
+   ],
+   "categories": [
+    "reading order"
+   ],
+   "suitable_under_intended_rule": false
+  },
+  {
+   "into_pid": 15,
+   "from_pid": 14,
+   "from_pages": [
+    2
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "We evaluate four response modes, consisting of two RAG-LLM systems (Qwen and Gemini) and their baseline LLMs, using four evaluators: RAGAS, BERTScore, an LLM judge, and a panel of subject matter experts (Fig. 1).",
+   "target_start": "Our analysis reveals both the capabilities and fundamental limitations of current evaluation approaches, providing methodological guidance for researchers deplo",
+   "source_start": "This study addresses this gap by providing the rst systematic evaluation of automated RAG assessment frameworks in a scientic domain. Using graphene synthesis",
+   "pdf_position_copied": null,
+   "pdf_position_target": {
+    "page": 2,
+    "column": "left",
+    "x0": 43,
+    "y0": 267,
+    "order": 4
+   },
+   "auto_flags": [],
+   "categories": [],
+   "suitable_under_intended_rule": true
+  },
+  {
+   "into_pid": 16,
+   "from_pid": 15,
+   "from_pages": [
+    2
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "Our analysis reveals both the capabilities and fundamental limitations of current evaluation approaches, providing methodological guidance for researchers deploying RAG systems in specialized domains such as self-driving labs.24,25 The implications might extend beyond materials science to any technical eld requiring precise knowledge synthesis, offering insights into the broader challenge of evaluating AI systems in specialized domains where accuracy and reliability are paramount.",
+   "target_start": "Experimental procedures Database preparation and RAG pipeline construction We developed a domain-specic RAG pipeline by curating 300 peer-reviewed papers on gr",
+   "source_start": "Our analysis reveals both the capabilities and fundamental limitations of current evaluation approaches, providing methodological guidance for researchers deplo",
+   "pdf_position_copied": {
+    "page": 2,
+    "column": "left",
+    "x0": 43,
+    "y0": 267,
+    "order": 4
+   },
+   "pdf_position_target": {
+    "page": 2,
+    "column": "left",
+    "x0": 43,
+    "y0": 88,
+    "order": 5
+   },
+   "auto_flags": [],
+   "categories": [
+    "crosses a section heading"
+   ],
+   "suitable_under_intended_rule": false
+  },
+  {
+   "into_pid": 17,
+   "from_pid": 16,
+   "from_pages": [
+    2
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "For each paper, we extracted complete synthesis methodology sections, expanding technical abbreviations (GO: graphene oxide, RGO: reduced graphene oxide, CVD: chemical vapor deposition, PMMA: poly(methyl methacrylate)) to ensure contextual clarity and including complete bibliographic metadata.",
+   "target_start": "Vector embeddings were generated using OpenAI's state-ofthe-art26 text-embedding-3-large model via the LangChain framework, producing 3072-dimensional vectors o",
+   "source_start": "Experimental procedures Database preparation and RAG pipeline construction We developed a domain-specic RAG pipeline by curating 300 peer-reviewed papers on gr",
+   "pdf_position_copied": {
+    "page": 2,
+    "column": "left",
+    "x0": 43,
+    "y0": 88,
+    "order": 5
+   },
+   "pdf_position_target": {
+    "page": 2,
+    "column": "left",
+    "x0": 43,
+    "y0": 52,
+    "order": 6
+   },
+   "auto_flags": [],
+   "categories": [],
+   "suitable_under_intended_rule": true
+  },
+  {
+   "into_pid": 18,
+   "from_pid": 17,
+   "from_pages": [
+    2
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "The embeddings were integrated into a Pinecone vector database congured for cosine similaritybased retrieval, with systematic batch processing to ensure efficient resource utilization.",
+   "target_start": "Question and ground truth establishment To enable systematic evaluation across different question types, we developed a structured question taxonomy based on sc",
+   "source_start": "Vector embeddings were generated using OpenAI's state-ofthe-art26 text-embedding-3-large model via the LangChain framework, producing 3072-dimensional vectors o",
+   "pdf_position_copied": {
+    "page": 2,
+    "column": "right",
+    "x0": 303,
+    "y0": 459,
+    "order": 7
+   },
+   "pdf_position_target": {
+    "page": 2,
+    "column": "right",
+    "x0": 303,
+    "y0": 309,
+    "order": 8
+   },
+   "auto_flags": [],
+   "categories": [
+    "crosses a section heading"
+   ],
+   "suitable_under_intended_rule": false
+  },
+  {
+   "into_pid": 21,
+   "from_pid": 20,
+   "from_pages": [
+    2
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "This procedure minimizes corpus-induced bias and ensures that the ground truth reects than database-specic genuine domain knowledge rather information.",
+   "target_start": "We note, however, that the relatively limited size and diversity of the dataset may not capture the full range of scientic reasoning challenges, potentially un",
+   "source_start": "Ground truth answers were established through expert consensus involving three materials science researchers with specialized and characterization.28–30 A lead ",
+   "pdf_position_copied": {
+    "page": 2,
+    "column": "right",
+    "x0": 303,
+    "y0": 154,
+    "order": 13
+   },
+   "pdf_position_target": {
+    "page": 2,
+    "column": "right",
+    "x0": 303,
+    "y0": 106,
+    "order": 14
+   },
+   "auto_flags": [],
+   "categories": [],
+   "suitable_under_intended_rule": true
+  },
+  {
+   "into_pid": 22,
+   "from_pid": 21,
+   "from_pages": [
+    2
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "We note, however, that the relatively limited size and diversity of the dataset may not capture the full range of scientic reasoning challenges, potentially underrepresenting differences between models of varying scales.",
+   "target_start": "Obtaining responses from modes of questioning",
+   "source_start": "We note, however, that the relatively limited size and diversity of the dataset may not capture the full range of scientic reasoning challenges, potentially un",
+   "pdf_position_copied": {
+    "page": 2,
+    "column": "right",
+    "x0": 303,
+    "y0": 106,
+    "order": 14
+   },
+   "pdf_position_target": {
+    "page": 2,
+    "column": "right",
+    "x0": 303,
+    "y0": 80,
+    "order": 15
+   },
+   "auto_flags": [],
+   "categories": [
+    "crosses a section heading"
+   ],
+   "suitable_under_intended_rule": false
+  },
+  {
+   "into_pid": 23,
+   "from_pid": 22,
+   "from_pages": [
+    2
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "Obtaining responses from modes of questioning",
+   "target_start": "To obtain a diverse range of responses for the Q-GT dataset, we employed four response modes: RAG-augmented and standard",
+   "source_start": "Obtaining responses from modes of questioning",
+   "pdf_position_copied": {
+    "page": 2,
+    "column": "right",
+    "x0": 303,
+    "y0": 80,
+    "order": 15
+   },
+   "pdf_position_target": {
+    "page": 2,
+    "column": "right",
+    "x0": 303,
+    "y0": 52,
+    "order": 16
+   },
+   "auto_flags": [
+    "copied text has no final punctuation"
+   ],
+   "categories": [
+    "heading copied as a sentence"
+   ],
+   "suitable_under_intended_rule": false
+  },
+  {
+   "into_pid": 24,
+   "from_pid": 23,
+   "from_pages": [
+    2
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "To obtain a diverse range of responses for the Q-GT dataset, we employed four response modes: RAG-augmented and standard",
+   "target_start": "Fig. 2 RAG-LLM workflow for response generation. User queries are transformed into vector embeddings and compared against the embedded research papers in the Pi",
+   "source_start": "To obtain a diverse range of responses for the Q-GT dataset, we employed four response modes: RAG-augmented and standard",
+   "pdf_position_copied": {
+    "page": 2,
+    "column": "right",
+    "x0": 303,
+    "y0": 52,
+    "order": 16
+   },
+   "pdf_position_target": null,
+   "auto_flags": [
+    "caption passage involved",
+    "copied text has no final punctuation"
+   ],
+   "categories": [
+    "caption"
+   ],
+   "suitable_under_intended_rule": false
+  },
+  {
+   "into_pid": 25,
+   "from_pid": 24,
+   "from_pages": [
+    3
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "The top five most similar papers are retrieved, and their contexts are combined with the original query in a structured prompt, which is subsequently passed to the LLM to generate the final RAG-LLM answer.",
+   "target_start": "versions of two LLMs, Gemini-2.5-Flash and Qwen2.5-7B-Instruct. Gemini, released by Google on June 17, 2025, and freely accessible via a public API, was run wit",
+   "source_start": "Fig. 2 RAG-LLM workflow for response generation. User queries are transformed into vector embeddings and compared against the embedded research papers in the Pi",
+   "pdf_position_copied": null,
+   "pdf_position_target": {
+    "page": 3,
+    "column": "left",
+    "x0": 43,
+    "y0": 373,
+    "order": 3
+   },
+   "auto_flags": [
+    "caption passage involved",
+    "starts mid-sentence"
+   ],
+   "categories": [
+    "caption"
+   ],
+   "suitable_under_intended_rule": false
+  },
+  {
+   "into_pid": 26,
+   "from_pid": 25,
+   "from_pages": [
+    3
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "Tokenization was handled by “AutoTokenizer”, and responses were generated with a maximum of 1028 tokens.",
+   "target_start": "To generate responses with the RAG-LLM, queries are embedded using the same process described in database preparation, and the ve most similar contexts are ret",
+   "source_start": "versions of two LLMs, Gemini-2.5-Flash and Qwen2.5-7B-Instruct. Gemini, released by Google on June 17, 2025, and freely accessible via a public API, was run wit",
+   "pdf_position_copied": {
+    "page": 3,
+    "column": "left",
+    "x0": 43,
+    "y0": 373,
+    "order": 3
+   },
+   "pdf_position_target": {
+    "page": 3,
+    "column": "left",
+    "x0": 43,
+    "y0": 265,
+    "order": 4
+   },
+   "auto_flags": [],
+   "categories": [],
+   "suitable_under_intended_rule": true
+  },
+  {
+   "into_pid": 29,
+   "from_pid": 28,
+   "from_pages": [
+    3
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "An overview of the inputs and evaluation setup",
+   "target_start": "Fig. 3 Workflow of the four evaluation approaches. All evaluators require both the model generated answer and the ground truth as inputs. BERTScore uses only th",
+   "source_start": "We implemented four distinct evaluation approaches to assess both absolute performance and relative sensitivity to retrieval augmentation. An overview of the in",
+   "pdf_position_copied": {
+    "page": 3,
+    "column": "left",
+    "x0": 43,
+    "y0": 193,
+    "order": 6
+   },
+   "pdf_position_target": null,
+   "auto_flags": [
+    "caption passage involved",
+    "copied text has no final punctuation"
+   ],
+   "categories": [
+    "caption"
+   ],
+   "suitable_under_intended_rule": false
+  },
+  {
+   "into_pid": 30,
+   "from_pid": 29,
+   "from_pages": [
+    3
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "LLM judge and human evaluations depend on clearly specified instructions or rubrics, as they do not follow a standardized scoring framework like BERTScore or RAGAS.",
+   "target_start": "we employed three core RAGAS metrics using GPT-4o as the evaluator with temperature set to 0 for consistency: Factual Correctness (FC), Context Recall (CR), and",
+   "source_start": "Fig. 3 Workflow of the four evaluation approaches. All evaluators require both the model generated answer and the ground truth as inputs. BERTScore uses only th",
+   "pdf_position_copied": {
+    "page": 3,
+    "column": "right",
+    "x0": 303,
+    "y0": 423,
+    "order": 7
+   },
+   "pdf_position_target": {
+    "page": 3,
+    "column": "right",
+    "x0": 303,
+    "y0": 362,
+    "order": 8
+   },
+   "auto_flags": [
+    "caption passage involved",
+    "starts mid-sentence"
+   ],
+   "categories": [
+    "caption"
+   ],
+   "suitable_under_intended_rule": false
+  },
+  {
+   "into_pid": 31,
+   "from_pid": 30,
+   "from_pages": [
+    3
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "we employed three core RAGAS metrics using GPT-4o as the evaluator with temperature set to 0 for consistency: Factual Correctness (FC), Context Recall (CR), and Faithfulness (FF).",
+   "target_start": "FC assesses overlap between generated responses and ground truth using claim-level decomposition. RAGAS offers three evaluation modes for this metric: precision",
+   "source_start": "we employed three core RAGAS metrics using GPT-4o as the evaluator with temperature set to 0 for consistency: Factual Correctness (FC), Context Recall (CR), and",
+   "pdf_position_copied": {
+    "page": 3,
+    "column": "right",
+    "x0": 303,
+    "y0": 362,
+    "order": 8
+   },
+   "pdf_position_target": {
+    "page": 3,
+    "column": "right",
+    "x0": 303,
+    "y0": 278,
+    "order": 9
+   },
+   "auto_flags": [
+    "starts mid-sentence"
+   ],
+   "categories": [
+    "reading order"
+   ],
+   "suitable_under_intended_rule": false
+  },
+  {
+   "into_pid": 32,
+   "from_pid": 31,
+   "from_pages": [
+    3
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "In this study, we adopt the recall mode, as it offers the most intuitive interpretation and is more easily transferable when replicating the evaluation process with a panel of human experts.",
+   "target_start": "Factual correctness ðrecallÞ ¼ true positive ðTPÞ TP þ false negative",
+   "source_start": "FC assesses overlap between generated responses and ground truth using claim-level decomposition. RAGAS offers three evaluation modes for this metric: precision",
+   "pdf_position_copied": {
+    "page": 3,
+    "column": "right",
+    "x0": 303,
+    "y0": 278,
+    "order": 9
+   },
+   "pdf_position_target": {
+    "page": 3,
+    "column": "right",
+    "x0": 331,
+    "y0": 250,
+    "order": 10
+   },
+   "auto_flags": [
+    "formula signal"
+   ],
+   "categories": [
+    "formula"
+   ],
+   "suitable_under_intended_rule": false
+  },
+  {
+   "into_pid": 33,
+   "from_pid": 32,
+   "from_pages": [
+    3
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "Factual correctness ðrecallÞ ¼ true positive ðTPÞ TP þ false negative",
+   "target_start": "CR measures alignment between retrieved context and ground truth. This metric is calculated as:",
+   "source_start": "Factual correctness ðrecallÞ ¼ true positive ðTPÞ TP þ false negative",
+   "pdf_position_copied": {
+    "page": 3,
+    "column": "right",
+    "x0": 331,
+    "y0": 250,
+    "order": 10
+   },
+   "pdf_position_target": {
+    "page": 3,
+    "column": "right",
+    "x0": 315,
+    "y0": 220,
+    "order": 11
+   },
+   "auto_flags": [
+    "formula signal",
+    "copied text has no final punctuation"
+   ],
+   "categories": [
+    "formula"
+   ],
+   "suitable_under_intended_rule": false
+  },
+  {
+   "into_pid": 34,
+   "from_pid": 33,
+   "from_pages": [
+    3
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "This metric is calculated as:",
+   "target_start": "Context recall ¼ ground truth claims that can be supported by the retrieved context number of claims in ground truth across all four methods, BERTScore, LLM jud",
+   "source_start": "CR measures alignment between retrieved context and ground truth. This metric is calculated as:",
+   "pdf_position_copied": {
+    "page": 3,
+    "column": "right",
+    "x0": 303,
+    "y0": 208,
+    "order": 12
+   },
+   "pdf_position_target": {
+    "page": 3,
+    "column": "left",
+    "x0": 133,
+    "y0": 157,
+    "order": 13
+   },
+   "auto_flags": [
+    "formula signal"
+   ],
+   "categories": [
+    "formula"
+   ],
+   "suitable_under_intended_rule": false
+  },
+  {
+   "into_pid": 35,
+   "from_pid": 34,
+   "from_pages": [
+    3
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "Context recall ¼ ground truth claims that can be supported by the retrieved context number of claims in ground truth across all four methods, BERTScore, LLM judge, expert human evaluation, and RAGAS, is illustrated in Fig. 3.",
+   "target_start": "(1) RAGAS metrics: we evaluate our RAG pipeline using RAGAS, an open-source framework that implements multiple quantitative metrics for comprehensive RAG system",
+   "source_start": "Context recall ¼ ground truth claims that can be supported by the retrieved context number of claims in ground truth across all four methods, BERTScore, LLM jud",
+   "pdf_position_copied": {
+    "page": 3,
+    "column": "left",
+    "x0": 133,
+    "y0": 157,
+    "order": 13
+   },
+   "pdf_position_target": {
+    "page": 3,
+    "column": "left",
+    "x0": 43,
+    "y0": 62,
+    "order": 16
+   },
+   "auto_flags": [
+    "formula signal"
+   ],
+   "categories": [
+    "formula"
+   ],
+   "suitable_under_intended_rule": false
+  },
+  {
+   "into_pid": 36,
+   "from_pid": 35,
+   "from_pages": [
+    3
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "(1) RAGAS metrics: we evaluate our RAG pipeline using RAGAS, an open-source framework that implements multiple quantitative metrics for comprehensive RAG system assessment",
+   "target_start": "CR effectively captures the retriever's ability to surface rele-",
+   "source_start": "(1) RAGAS metrics: we evaluate our RAG pipeline using RAGAS, an open-source framework that implements multiple quantitative metrics for comprehensive RAG system",
+   "pdf_position_copied": {
+    "page": 3,
+    "column": "left",
+    "x0": 43,
+    "y0": 62,
+    "order": 16
+   },
+   "pdf_position_target": null,
+   "auto_flags": [
+    "copied text has no final punctuation"
+   ],
+   "categories": [
+    "reading order"
+   ],
+   "suitable_under_intended_rule": false
+  },
+  {
+   "into_pid": 39,
+   "from_pid": 38,
+   "from_pages": [
+    3,
+    4
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "FF quanties how well generated answers remain grounded in provided context, measuring the proportion of answer claims inferable from retrieved context, scoring from 0 to 1 (higher values indicate better alignment):",
+   "target_start": "Faithfulness ¼ claims in answer supported by context total claims in answer",
+   "source_start": "FF quanties how well generated answers remain grounded in provided context, measuring the proportion of answer claims inferable from retrieved context, scoring",
+   "pdf_position_copied": {
+    "page": 3,
+    "column": "right",
+    "x0": 303,
+    "y0": 74,
+    "order": 19
+   },
+   "pdf_position_target": {
+    "page": 4,
+    "column": "left",
+    "x0": 62,
+    "y0": 687,
+    "order": 3
+   },
+   "auto_flags": [
+    "formula signal"
+   ],
+   "categories": [
+    "formula"
+   ],
+   "suitable_under_intended_rule": false
+  },
+  {
+   "into_pid": 40,
+   "from_pid": 39,
+   "from_pages": [
+    4
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "Faithfulness ¼ claims in answer supported by context total claims in answer",
+   "target_start": "Gemini-2.5-Flash. This demonstrates that retrieval enhances smaller open-source models to the point where they can compete effectively with larger proprietary a",
+   "source_start": "Faithfulness ¼ claims in answer supported by context total claims in answer",
+   "pdf_position_copied": {
+    "page": 4,
+    "column": "left",
+    "x0": 62,
+    "y0": 687,
+    "order": 3
+   },
+   "pdf_position_target": {
+    "page": 4,
+    "column": "right",
+    "x0": 303,
+    "y0": 685,
+    "order": 5
+   },
+   "auto_flags": [
+    "formula signal",
+    "copied text has no final punctuation"
+   ],
+   "categories": [
+    "formula"
+   ],
+   "suitable_under_intended_rule": false
+  },
+  {
+   "into_pid": 41,
+   "from_pid": 40,
+   "from_pages": [
+    4
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "This demonstrates that retrieval enhances smaller open-source models to the point where they can compete effectively with larger proprietary alternatives in domain-specic applications.",
+   "target_start": "(2) BERTScore metric: to compare against the FC metric, we also employed BERTScore31 as an alternative method for evaluating semantic alignment between generate",
+   "source_start": "Gemini-2.5-Flash. This demonstrates that retrieval enhances smaller open-source models to the point where they can compete effectively with larger proprietary a",
+   "pdf_position_copied": {
+    "page": 4,
+    "column": "right",
+    "x0": 303,
+    "y0": 685,
+    "order": 5
+   },
+   "pdf_position_target": {
+    "page": 4,
+    "column": "left",
+    "x0": 43,
+    "y0": 581,
+    "order": 6
+   },
+   "auto_flags": [],
+   "categories": [
+    "reading order"
+   ],
+   "suitable_under_intended_rule": false
+  },
+  {
+   "into_pid": 42,
+   "from_pid": 41,
+   "from_pages": [
+    4
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "All inputs were veried to remain within the 1022 token limit.",
+   "target_start": "(3) LLM-as-a-judge (LLM Judge) metric: we implemented a custom evaluation approach using GPT-4o (temperature 0) with carefully engineered prompts (Section S3, S",
+   "source_start": "(2) BERTScore metric: to compare against the FC metric, we also employed BERTScore31 as an alternative method for evaluating semantic alignment between generate",
+   "pdf_position_copied": {
+    "page": 4,
+    "column": "left",
+    "x0": 43,
+    "y0": 581,
+    "order": 6
+   },
+   "pdf_position_target": {
+    "page": 4,
+    "column": "left",
+    "x0": 43,
+    "y0": 462,
+    "order": 7
+   },
+   "auto_flags": [],
+   "categories": [],
+   "suitable_under_intended_rule": true
+  },
+  {
+   "into_pid": 43,
+   "from_pid": 42,
+   "from_pages": [
+    4
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "Similar evaluation schemes have also been proposed in other domains, such as PaperBench,32 which evaluates the ability of LLM agents to reproduce machine learning papers from scratch using hierarchical rubrics and LLM judges.",
+   "target_start": "(4) Expert human evaluator metric: nine subject matter experts independently evaluated responses using the same instructions and 0–10 scoring criteria as the LL",
+   "source_start": "(3) LLM-as-a-judge (LLM Judge) metric: we implemented a custom evaluation approach using GPT-4o (temperature 0) with carefully engineered prompts (Section S3, S",
+   "pdf_position_copied": {
+    "page": 4,
+    "column": "left",
+    "x0": 43,
+    "y0": 462,
+    "order": 7
+   },
+   "pdf_position_target": {
+    "page": 4,
+    "column": "left",
+    "x0": 43,
+    "y0": 378,
+    "order": 8
+   },
+   "auto_flags": [],
+   "categories": [],
+   "suitable_under_intended_rule": true
+  },
+  {
+   "into_pid": 44,
+   "from_pid": 43,
+   "from_pages": [
+    4
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "Experts were blinded to response sources, and response positions were randomized across evaluation sheets to minimize bias.",
+   "target_start": "Results Performance patterns across evaluation methods The evaluation revealed distinct patterns in how different assessment approaches capture RAG system perfo",
+   "source_start": "(4) Expert human evaluator metric: nine subject matter experts independently evaluated responses using the same instructions and 0–10 scoring criteria as the LL",
+   "pdf_position_copied": {
+    "page": 4,
+    "column": "left",
+    "x0": 43,
+    "y0": 378,
+    "order": 8
+   },
+   "pdf_position_target": {
+    "page": 4,
+    "column": "left",
+    "x0": 43,
+    "y0": 235,
+    "order": 9
+   },
+   "auto_flags": [],
+   "categories": [
+    "crosses a section heading"
+   ],
+   "suitable_under_intended_rule": false
+  },
+  {
+   "into_pid": 45,
+   "from_pid": 44,
+   "from_pages": [
+    4
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "Retrieval augmentation impact analysis",
+   "target_start": "Human evaluation revealed clear performance hierarchies demonstrating the value of retrieval augmentation for scientic applications. RAG-Gemini achieved the hi",
+   "source_start": "Results Performance patterns across evaluation methods The evaluation revealed distinct patterns in how different assessment approaches capture RAG system perfo",
+   "pdf_position_copied": {
+    "page": 4,
+    "column": "left",
+    "x0": 43,
+    "y0": 211,
+    "order": 10
+   },
+   "pdf_position_target": {
+    "page": 4,
+    "column": "left",
+    "x0": 43,
+    "y0": 111,
+    "order": 11
+   },
+   "auto_flags": [
+    "copied text has no final punctuation"
+   ],
+   "categories": [
+    "heading copied as a sentence"
+   ],
+   "suitable_under_intended_rule": false
+  },
+  {
+   "into_pid": 46,
+   "from_pid": 45,
+   "from_pages": [
+    4
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "The performance improvements from retrieval augmentation were substantial: 0.55 points for Gemini and 1.00 points for Qwen, representing 9% and 17% relative improvements respectively.",
+   "target_start": "Notably, within the evaluated dataset, the impact of retrieval was more pronounced for smaller open-source models: RAG-Qwen not only exceeded the performance of",
+   "source_start": "Human evaluation revealed clear performance hierarchies demonstrating the value of retrieval augmentation for scientic applications. RAG-Gemini achieved the hi",
+   "pdf_position_copied": {
+    "page": 4,
+    "column": "left",
+    "x0": 43,
+    "y0": 111,
+    "order": 11
+   },
+   "pdf_position_target": {
+    "page": 4,
+    "column": "left",
+    "x0": 43,
+    "y0": 52,
+    "order": 12
+   },
+   "auto_flags": [],
+   "categories": [],
+   "suitable_under_intended_rule": true
+  },
+  {
+   "into_pid": 47,
+   "from_pid": 46,
+   "from_pages": [
+    4,
+    5
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "The FF metric added complementary insights by capturing nuanced differences in how LLMs maintained contextual grounding, with these patterns further validated by corresponding FC scores.",
+   "target_start": "The relationship between automated evaluators and human judgment reveals critical insights about evaluation framework reliability in scientic contexts. RAGAS e",
+   "source_start": "Notably, within the evaluated dataset, the impact of retrieval was more pronounced for smaller open-source models: RAG-Qwen not only exceeded the performance of",
+   "pdf_position_copied": {
+    "page": 5,
+    "column": "right",
+    "x0": 303,
+    "y0": 116,
+    "order": 15
+   },
+   "pdf_position_target": {
+    "page": 4,
+    "column": "right",
+    "x0": 303,
+    "y0": 530,
+    "order": 14
+   },
+   "auto_flags": [],
+   "categories": [
+    "crosses a section heading",
+    "reading order"
+   ],
+   "suitable_under_intended_rule": false
+  },
+  {
+   "into_pid": 48,
+   "from_pid": 47,
+   "from_pages": [
+    4
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "RAGAS successfully captured the relative performance gains observed by human evaluators: 0.52-point improvement for Gemini (vs. 0.55 human-observed) and 1.03-point improvement for Qwen (vs. 1.00 human-observed).",
+   "target_start": "BERTScore showed minimal absolute deviation (8.78%) but suffered from restricted score distribution (s = 0.70), clustering most outputs between 5.19–6.59 (Fig. ",
+   "source_start": "The relationship between automated evaluators and human judgment reveals critical insights about evaluation framework reliability in scientic contexts. RAGAS e",
+   "pdf_position_copied": {
+    "page": 4,
+    "column": "right",
+    "x0": 303,
+    "y0": 530,
+    "order": 14
+   },
+   "pdf_position_target": {
+    "page": 4,
+    "column": "right",
+    "x0": 303,
+    "y0": 422,
+    "order": 15
+   },
+   "auto_flags": [],
+   "categories": [],
+   "suitable_under_intended_rule": true
+  },
+  {
+   "into_pid": 49,
+   "from_pid": 48,
+   "from_pages": [
+    4
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "Consequently, BERTScore lacks the interpretability and responsiveness needed for evaluating factual correctness.",
+   "target_start": "LLM judge demonstrated both low absolute deviation (7.53%) and appropriate score distribution (s = 2.24), providing the closest overall alignment with human eva",
+   "source_start": "BERTScore showed minimal absolute deviation (8.78%) but suffered from restricted score distribution (s = 0.70), clustering most outputs between 5.19–6.59 (Fig. ",
+   "pdf_position_copied": {
+    "page": 4,
+    "column": "right",
+    "x0": 303,
+    "y0": 422,
+    "order": 15
+   },
+   "pdf_position_target": {
+    "page": 4,
+    "column": "right",
+    "x0": 303,
+    "y0": 339,
+    "order": 16
+   },
+   "auto_flags": [],
+   "categories": [],
+   "suitable_under_intended_rule": true
+  },
+  {
+   "into_pid": 50,
+   "from_pid": 49,
+   "from_pages": [
+    4
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "However, LLM judge failed to capture retrieval augmentation benets consistently, incorrectly favouring standard Gemini over RAG-Gemini and showing minimal differentiation between Qwen variants (Fig. 4d).",
+   "target_start": "To capture RAG system behaviour beyond factual correctness, RAGAS reports two additional component metrics. These metrics cannot be used for comparative assessm",
+   "source_start": "LLM judge demonstrated both low absolute deviation (7.53%) and appropriate score distribution (s = 2.24), providing the closest overall alignment with human eva",
+   "pdf_position_copied": {
+    "page": 4,
+    "column": "right",
+    "x0": 303,
+    "y0": 339,
+    "order": 16
+   },
+   "pdf_position_target": {
+    "page": 4,
+    "column": "right",
+    "x0": 303,
+    "y0": 291,
+    "order": 17
+   },
+   "auto_flags": [],
+   "categories": [],
+   "suitable_under_intended_rule": true
+  },
+  {
+   "into_pid": 51,
+   "from_pid": 50,
+   "from_pages": [
+    4
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "These metrics cannot be used for comparative assessment, as they are only dened for RAG-augmented models.",
+   "target_start": "(1) Context recall (CR): inter-model CR scores were nearly identical (Table 1), as expected under xed retrieval conditions, with minor variation reecting the ",
+   "source_start": "To capture RAG system behaviour beyond factual correctness, RAGAS reports two additional component metrics. These metrics cannot be used for comparative assessm",
+   "pdf_position_copied": {
+    "page": 4,
+    "column": "right",
+    "x0": 303,
+    "y0": 291,
+    "order": 17
+   },
+   "pdf_position_target": {
+    "page": 4,
+    "column": "right",
+    "x0": 303,
+    "y0": 123,
+    "order": 18
+   },
+   "auto_flags": [],
+   "categories": [],
+   "suitable_under_intended_rule": true
+  },
+  {
+   "into_pid": 52,
+   "from_pid": 51,
+   "from_pages": [
+    4
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "Question 20, which probed mecharetrieval, nistic understanding, consistently showed poor underscoring the limitations of similarity-based retrieval approaches for complex scientic reasoning (Section S4, Question 20, SI).",
+   "target_start": "(2) Faithfulness: FF scores demonstrated model-specic patterns, with RAG-Gemini showing higher consistency (9.20 ± 1.54) compared to RAG-Qwen (7.32 ± 2.21). Th",
+   "source_start": "(1) Context recall (CR): inter-model CR scores were nearly identical (Table 1), as expected under xed retrieval conditions, with minor variation reecting the ",
+   "pdf_position_copied": null,
+   "pdf_position_target": {
+    "page": 4,
+    "column": "right",
+    "x0": 303,
+    "y0": 52,
+    "order": 19
+   },
+   "auto_flags": [],
+   "categories": [
+    "reading order"
+   ],
+   "suitable_under_intended_rule": false
+  },
+  {
+   "into_pid": 53,
+   "from_pid": 52,
+   "from_pages": [
+    4,
+    5
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "For to retrieved information, instance, in Question 19, both models retrieved identical relevant contexts, but RAG-Qwen produced unfaithful reasoning (FF = 4.0, FC = 1.7) as shown in Section S6 (SI), whereas RAG-Gemini remained faithful (FF = 7.1) and achieved a much higher factual correctness score (FC = 8.0).",
+   "target_start": "Fig. 4 Comparison of factual correctness scores across LLMs and evaluators. (a) RAGAS vs. human scores for RAG and non-RAG variants of Gemini and Qwen. RAGAS un",
+   "source_start": "(2) Faithfulness: FF scores demonstrated model-specic patterns, with RAG-Gemini showing higher consistency (9.20 ± 1.54) compared to RAG-Qwen (7.32 ± 2.21). Th",
+   "pdf_position_copied": null,
+   "pdf_position_target": {
+    "page": 5,
+    "column": "left",
+    "x0": 43,
+    "y0": 333,
+    "order": 2
+   },
+   "auto_flags": [
+    "caption passage involved",
+    "formula signal"
+   ],
+   "categories": [
+    "caption"
+   ],
+   "suitable_under_intended_rule": false
+  },
+  {
+   "into_pid": 54,
+   "from_pid": 53,
+   "from_pages": [
+    5
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "Human and RAGAS reflect consistent factual gains from RAG augmentation, unlike LLM judge.",
+   "target_start": "Table 1 Context recall and faithfulness scores (mean ± standard deviation) for LLMsa a RAGAS component metric analysis.",
+   "source_start": "Fig. 4 Comparison of factual correctness scores across LLMs and evaluators. (a) RAGAS vs. human scores for RAG and non-RAG variants of Gemini and Qwen. RAGAS un",
+   "pdf_position_copied": null,
+   "pdf_position_target": {
+    "page": 5,
+    "column": "left",
+    "x0": 43,
+    "y0": 286,
+    "order": 3
+   },
+   "auto_flags": [
+    "caption passage involved"
+   ],
+   "categories": [
+    "caption"
+   ],
+   "suitable_under_intended_rule": false
+  },
+  {
+   "into_pid": 59,
+   "from_pid": 58,
+   "from_pages": [
+    5
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "Taken together, these observations indicate that RAGAS is most effective for comparative studies of RAG-based question and answering systems, where relative performance differences are the primary focus, rather than for applications requiring In such contexts, precise absolute performance levels.",
+   "target_start": "particularly those involving complex reasoning, expert human for determining deployment evaluation remains essential readiness.",
+   "source_start": "Taken together, these observations indicate that RAGAS is most effective for comparative studies of RAG-based question and answering systems, where relative per",
+   "pdf_position_copied": {
+    "page": 5,
+    "column": "right",
+    "x0": 303,
+    "y0": 57,
+    "order": 16
+   },
+   "pdf_position_target": {
+    "page": 6,
+    "column": "left",
+    "x0": 43,
+    "y0": 697,
+    "order": 2
+   },
+   "auto_flags": [
+    "starts mid-sentence"
+   ],
+   "categories": [
+    "reading order"
+   ],
+   "suitable_under_intended_rule": false
+  },
+  {
+   "into_pid": 60,
+   "from_pid": 59,
+   "from_pages": [
+    6
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "particularly those involving complex reasoning, expert human for determining deployment evaluation remains essential readiness.",
+   "target_start": "evaluation setting. However, the evaluation challenges identi- ed highlight the need for more sophisticated assessment approaches tailored to scientic domains",
+   "source_start": "particularly those involving complex reasoning, expert human for determining deployment evaluation remains essential readiness.",
+   "pdf_position_copied": {
+    "page": 6,
+    "column": "left",
+    "x0": 43,
+    "y0": 697,
+    "order": 2
+   },
+   "pdf_position_target": {
+    "page": 6,
+    "column": "right",
+    "x0": 303,
+    "y0": 697,
+    "order": 3
+   },
+   "auto_flags": [
+    "starts mid-sentence"
+   ],
+   "categories": [
+    "reading order"
+   ],
+   "suitable_under_intended_rule": false
+  },
+  {
+   "into_pid": 61,
+   "from_pid": 60,
+   "from_pages": [
+    6
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "By understanding when different evaluation approaches succeed or fail, researchers can make informed decisions about evaluation strategies appropriate for their specic needs and constraints.",
+   "target_start": "Framework selection guidelines for scientic applications This study provides a systematic analysis of automated evaluation frameworks for scientic RAG systems",
+   "source_start": "evaluation setting. However, the evaluation challenges identi- ed highlight the need for more sophisticated assessment approaches tailored to scientic domains",
+   "pdf_position_copied": null,
+   "pdf_position_target": {
+    "page": 6,
+    "column": "left",
+    "x0": 43,
+    "y0": 672,
+    "order": 4
+   },
+   "auto_flags": [],
+   "categories": [
+    "crosses a section heading"
+   ],
+   "suitable_under_intended_rule": false
+  },
+  {
+   "into_pid": 62,
+   "from_pid": 61,
+   "from_pages": [
+    6
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "While RAGAS's factual correctness metric can effectively capture relative performance improvements from retrieval augmentation, it exhibits signicant challenges in absolute score interpretation for scientic content.",
+   "target_start": "Based on our systematic comparison, we propose the following guidelines for evaluation framework selection in scientic RAG applications: For comparative studie",
+   "source_start": "Framework selection guidelines for scientic applications This study provides a systematic analysis of automated evaluation frameworks for scientic RAG systems",
+   "pdf_position_copied": {
+    "page": 6,
+    "column": "left",
+    "x0": 43,
+    "y0": 99,
+    "order": 11
+   },
+   "pdf_position_target": {
+    "page": 6,
+    "column": "left",
+    "x0": 43,
+    "y0": 560,
+    "order": 5
+   },
+   "auto_flags": [],
+   "categories": [],
+   "suitable_under_intended_rule": true
+  },
+  {
+   "into_pid": 63,
+   "from_pid": 62,
+   "from_pages": [
+    6
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "Among its component metrics, FF remains useful for capturing additional dimensions of evaluation, whereas CR requires further renement before it can be reliably applied in scientic contexts.",
+   "target_start": "For standalone system evaluation where absolute performance interpretation is critical, expert human evaluation remains the gold standard. However, resource con",
+   "source_start": "Based on our systematic comparison, we propose the following guidelines for evaluation framework selection in scientic RAG applications: For comparative studie",
+   "pdf_position_copied": {
+    "page": 6,
+    "column": "left",
+    "x0": 43,
+    "y0": 560,
+    "order": 5
+   },
+   "pdf_position_target": {
+    "page": 6,
+    "column": "left",
+    "x0": 43,
+    "y0": 393,
+    "order": 6
+   },
+   "auto_flags": [],
+   "categories": [],
+   "suitable_under_intended_rule": true
+  },
+  {
+   "into_pid": 64,
+   "from_pid": 63,
+   "from_pages": [
+    6
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "BERTScore, despite its supercial alignment with human averages, provides insufficient discrimination and should be avoided for scientic evaluation where subtle performance differences are important.",
+   "target_start": "Limitations and future directions Our study focuses specically on graphene synthesis, limiting direct generalizability to other scientic domains. However, the",
+   "source_start": "For standalone system evaluation where absolute performance interpretation is critical, expert human evaluation remains the gold standard. However, resource con",
+   "pdf_position_copied": {
+    "page": 6,
+    "column": "left",
+    "x0": 43,
+    "y0": 393,
+    "order": 6
+   },
+   "pdf_position_target": {
+    "page": 6,
+    "column": "left",
+    "x0": 43,
+    "y0": 303,
+    "order": 7
+   },
+   "auto_flags": [],
+   "categories": [
+    "crosses a section heading"
+   ],
+   "suitable_under_intended_rule": false
+  },
+  {
+   "into_pid": 65,
+   "from_pid": 64,
+   "from_pages": [
+    6
+   ],
+   "heading_in_extraction": "Introduction",
+   "copied": "However, the methodological insights about evaluation framework behavior likely extend to other technical elds with similar requirements for precision and domain expertise.",
+   "target_start": "Future research should explore domain-adapted evaluation frameworks that incorporate scientic reasoning patterns and eld-specic accuracy requirements. Develo",
+   "source_start": "Limitations and future directions Our study focuses specically on graphene synthesis, limiting direct generalizability to other scientic domains. However, the",
+   "pdf_position_copied": {
+    "page": 6,
+    "column": "left",
+    "x0": 43,
+    "y0": 303,
+    "order": 7
+   },
+   "pdf_position_target": {
+    "page": 6,
+    "column": "left",
+    "x0": 43,
+    "y0": 220,
+    "order": 8
+   },
+   "auto_flags": [],
+   "categories": [],
+   "suitable_under_intended_rule": true
+  },
+  {
+   "into_pid": 70,
+   "from_pid": 69,
+   "from_pages": [
+    6
+   ],
+   "heading_in_extraction": "limitations",
+   "copied": "N. was responsible for conceptualization, data collection, design of methodology, provision of computing resources, review and editing of the manuscript.",
+   "target_start": "Conflicts of interest There are no conicts to declare.",
+   "source_start": "Z. H. C. was responsible for the conceptualization, data curation, investigation, design of methodology, implementation and validation of the computer code, and",
+   "pdf_position_copied": {
+    "page": 6,
+    "column": "right",
+    "x0": 303,
+    "y0": 374,
+    "order": 19
+   },
+   "pdf_position_target": null,
+   "auto_flags": [],
+   "categories": [
+    "crosses a section heading"
+   ],
+   "suitable_under_intended_rule": false
+  },
+  {
+   "into_pid": 73,
+   "from_pid": 72,
+   "from_pages": [
+    6
+   ],
+   "heading_in_extraction": "limitations",
+   "copied": "Code used to carry out the project and data for RAG training and RAGAS evaluation can be found at https://doi.org/10.17632/ ry7phxn4js.3.",
+   "target_start": "Supplementary information (SI): (i) a 20-question graphenesynthesis question–ground truth dataset spanning multiple synthesis and processing routes, (ii) the ex",
+   "source_start": "Code used to carry out the project and data for RAG training and RAGAS evaluation can be found at https://doi.org/10.17632/ ry7phxn4js.3.",
+   "pdf_position_copied": {
+    "page": 6,
+    "column": "right",
+    "x0": 303,
+    "y0": 255,
+    "order": 22
+   },
+   "pdf_position_target": {
+    "page": 6,
+    "column": "right",
+    "x0": 303,
+    "y0": 135,
+    "order": 23
+   },
+   "auto_flags": [],
+   "categories": [],
+   "suitable_under_intended_rule": true
+  },
+  {
+   "into_pid": 95,
+   "from_pid": 94,
+   "from_pages": [
+    8
+   ],
+   "heading_in_extraction": "References",
+   "copied": "Sci., 2025, 6(1), 102390, DOI: 10.1016/j.xcrp.2024.102390.",
+   "target_start": "34 M. M. B. A. Mohamed, Y. X. Ang, R. J. H. Tan, L. S. Tung, X. Xiao, M. Das, et al., Investigating the re dynamics of mounted PV weathering effects and materi",
+   "source_start": "33 X. Xiao, M. Chalh, Z. R. Loh, E. Mbina, T. Xu, R. C. Hiorns, et al., Strategies to achieve efficiencies of over 19% for organic solar cells, Cell Rep. Phys. ",
+   "pdf_position_copied": {
+    "page": 8,
+    "column": "right",
+    "x0": 303,
+    "y0": 637,
+    "order": 7
+   },
+   "pdf_position_target": {
+    "page": 8,
+    "column": "right",
+    "x0": 303,
+    "y0": 578,
+    "order": 8
+   },
+   "auto_flags": [],
+   "categories": [
+    "reference list"
+   ],
+   "suitable_under_intended_rule": false
+  }
+ ]
+}
