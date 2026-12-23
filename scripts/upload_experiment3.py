@@ -37,7 +37,7 @@ import compare_upload_chunking as cuc  # noqa: E402  (sets the paths and data fo
 from compare_upload_chunking import PAPERS, QUESTIONS, rag_core, support_options, upload_b as upload  # noqa: E402
 
 VERSIONS = ("B", "B2", "C")
-PAUSE_S = 20
+PAUSE_S = 30  # keeps about 2 requests a minute under the free plan's 8,000 tokens per minute
 
 # A1-A4 and N1-N5 (upload experiment 2), "Deep Keyphrase Generation" = the #30 PDF.
 EXTRA = [
