@@ -136,6 +136,9 @@ def main():
     ap.add_argument("--call", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--env", default="~/french-tutor/.env")
+    ap.add_argument("--out-dir", default="~/paperlens_runs",
+                    help="where the run folder is written; outside OneDrive, because writing into a syncing "
+                         "OneDrive folder can time out (Errno 60). Copy the folder to checks/ afterwards.")
     a = ap.parse_args()
     folder = (START_DIR / Path(a.pdf_folder).expanduser()).resolve()
     pdf = check_frozen(folder)
@@ -172,38 +175,40 @@ def main():
             print(f"  {qid} {v} seed {s}: {rows[qid][v]['prompt_chars']} prompt characters")
         return
     key = answer_dev.read_api_key(a.env)
-    out_dir = APP / "checks" / f"upload_confirmation_calls_{stamp}"
+    out_dir = Path(a.out_dir).expanduser() / f"upload_confirmation_calls_{stamp}"
     out_dir.mkdir(parents=True)
     (out_dir / "offline.json").write_text(json.dumps(slim, ensure_ascii=False, indent=1))
     failures = 0
-    with open(out_dir / "responses.jsonl", "w", encoding="utf-8") as f:
-        for n, (qid, v, seed) in enumerate(jobs):
-            if n:
-                time.sleep(PAUSE_S)
-            m = rows[qid][v]
-            body = answer_dev.request_body(m["prompt"])
-            body["seed"] = seed
-            attempts = answer_dev.call_groq(key, body)
-            last = attempts[-1].get("response", {}) if attempts else {}
-            ok = bool(attempts) and attempts[-1].get("http_status") == 200
-            failures += not ok
-            choice = (last.get("choices") or [{}])[0]
-            answer = (choice.get("message") or {}).get("content")
-            u = last.get("usage") or {}
-            f.write(json.dumps({"id": qid, "version": v, "seed": seed, "question": next(q["question"] for q in QUESTIONS if q["id"] == qid),
-                                "retrieved": [{"rank": i + 1, "pid": r["pid"], "text": r["text"],
-                                               "copied_from": next((c for c in m["copied_sentences"] if c["pid"] == r["pid"]), None)}
-                                              for i, r in enumerate(m["retrieved"])],
-                                "prompt_chars": m["prompt_chars"], "duplicated_chars": m["duplicated_chars"],
-                                "body": body, "attempts": attempts, "retries": max(0, len(attempts) - 1), "ok": ok,
-                                "answer": answer, "finish_reason": choice.get("finish_reason"), "usage": u,
-                                "citations": rag_core.check_citations(answer or "", m["retrieved_ids"])},
-                               ensure_ascii=False) + "\n")
-            print(f"  {qid} {v} seed {seed}: HTTP {attempts[-1].get('http_status') if attempts else '-'}, "
-                  f"retries {max(0, len(attempts) - 1)}, finish {choice.get('finish_reason')}, "
-                  f"tokens {u.get('prompt_tokens')}+{u.get('completion_tokens')}")
+    print("Writing to", out_dir)
+    for n, (qid, v, seed) in enumerate(jobs):
+        if n:
+            time.sleep(PAUSE_S)
+        m = rows[qid][v]
+        body = answer_dev.request_body(m["prompt"])
+        body["seed"] = seed
+        attempts = answer_dev.call_groq(key, body)
+        last = attempts[-1].get("response", {}) if attempts else {}
+        ok = bool(attempts) and attempts[-1].get("http_status") == 200
+        failures += not ok
+        choice = (last.get("choices") or [{}])[0]
+        answer = (choice.get("message") or {}).get("content")
+        u = last.get("usage") or {}
+        record = (json.dumps({"id": qid, "version": v, "seed": seed, "question": next(q["question"] for q in QUESTIONS if q["id"] == qid),
+                            "retrieved": [{"rank": i + 1, "pid": r["pid"], "text": r["text"],
+                                           "copied_from": next((c for c in m["copied_sentences"] if c["pid"] == r["pid"]), None)}
+                                          for i, r in enumerate(m["retrieved"])],
+                            "prompt_chars": m["prompt_chars"], "duplicated_chars": m["duplicated_chars"],
+                            "body": body, "attempts": attempts, "retries": max(0, len(attempts) - 1), "ok": ok,
+                            "answer": answer, "finish_reason": choice.get("finish_reason"), "usage": u,
+                            "citations": rag_core.check_citations(answer or "", m["retrieved_ids"])},
+                           ensure_ascii=False) + "\n")
+        with open(out_dir / "responses.jsonl", "a", encoding="utf-8") as f:  # opened only to append one line
+            f.write(record)
+        print(f"  {qid} {v} seed {seed}: HTTP {attempts[-1].get('http_status') if attempts else '-'}, "
+              f"retries {max(0, len(attempts) - 1)}, finish {choice.get('finish_reason')}, "
+              f"tokens {u.get('prompt_tokens')}+{u.get('completion_tokens')}")
     print(f"Request failures: {failures} of {len(jobs)}")
-    print("Saved:", out_dir.relative_to(APP))
+    print("Saved:", out_dir)
 
 
 if __name__ == "__main__":
