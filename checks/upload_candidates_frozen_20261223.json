@@ -1,0 +1,11 @@
+{
+ "frozen": "2026-12-23 (portfolio date 17 December 2026), before the fresh-PDF confirmation check",
+ "file": "backend/upload.py",
+ "sha256": "6b5eb38f41174753dfb41321563ad81221b20f137773f6cce494de7c80d1f967",
+ "commit_last_changing_upload_py": "dd724a8",
+ "B2": "upload.extract_paragraphs(pdf_bytes, version=\"B2\")",
+ "C": "upload.add_overlap(upload.extract_paragraphs(pdf_bytes, version=\"B\")[1])  (B plus one sentence of overlap; not B2 plus overlap)",
+ "unchanged": "v1 BM25Retriever, k = 10, prompts v1, frozen generation settings (backend/pipeline, fingerprints in Config/v1)",
+ "app": "app v1.4 keeps using version B until a new app version is made",
+ "rule": "Any change to backend/upload.py after this point, before or after the confirmation check, is labelled further development."
+}
