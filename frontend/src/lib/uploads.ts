@@ -9,6 +9,8 @@ export type UploadedPassage = { pid: number; page: number | null; pages: number[
 export type UploadedPaper = {
   paper_id: string; title: string; filename: string; pages: number; extraction_version: string;
   uploaded_utc: string; passages: UploadedPassage[];
+  /** SHA-256 of the uploaded PDF (app v1.6); its copy is kept in this browser's IndexedDB, not in this record. */
+  pdf_sha256?: string;
 };
 
 export function newUploadId(): string {

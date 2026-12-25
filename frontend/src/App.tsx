@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AlertTriangle, ArrowUp, ArrowUpRight, BookOpen, Check, ChevronDown, ChevronRight, CircleHelp, Clock3, Columns2, Copy, Download, FileText, FlaskConical, FolderOpen, History, Info, KeyRound, Leaf, Library, Loader2, MessageSquare, Plus, Settings2, ShieldCheck, Sparkles, ThumbsDown, ThumbsUp, Upload, X } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -7,6 +7,10 @@ import { api, ApiError, type Info as AppInfo, type Paper, type JobStatus, type R
 import { exportStore, loadStore, saveStore, type Entry, type Store } from '@/lib/records';
 import { ALL, MAX_NAME, addPaper, createSpace, entriesIn, papersIn, removePaper, spaceName } from '@/lib/spaces';
 import { STORAGE_LIMIT, newUploadId, pageLabel, storeSize, toPaper, unusedUploads, uploadPayload, type UploadedPaper } from '@/lib/uploads';
+import { deletePdfs, fingerprint, savePdf } from '@/lib/pdfStore';
+
+// Original-PDF reader for uploaded papers (app v1.6), loaded only when it is first opened.
+const PdfReader = lazy(() => import('@/components/PdfReader'));
 
 const CATEGORIES: [string, string][] = [
   ['wrong', 'Wrong'], ['not_supported', 'Not supported by the passages'],
@@ -56,6 +60,8 @@ export default function App() {
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
   const [storageFull, setStorageFull] = useState(false);
+  // Passage shown in the original-PDF reader ('' = reader closed). Display only.
+  const [readerPid, setReaderPid] = useState('');
   const composer = useRef<HTMLTextAreaElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
@@ -109,7 +115,7 @@ export default function App() {
   const collapsible = rag ? collapsedByDefault(rag.missing_status) : false;
   const passagesOpen = rag ? (panelOpen[rag.run_id] ?? !collapsible) : true;
   const runId = rag?.run_id ?? '';
-  useEffect(() => { setSelectedPassage(''); }, [runId]);
+  useEffect(() => { setSelectedPassage(''); setReaderPid(''); }, [runId]);
 
   function updateEntry(id: string, patch: Partial<Entry>) {
     setStore((s) => ({ ...s, entries: s.entries.map((e) => (e.id === id ? { ...e, ...patch } : e)) }));
@@ -165,11 +171,15 @@ export default function App() {
     if (file.size > maxMb * 1024 * 1024) { setUploadError(`This PDF is larger than ${maxMb} MB.`); return; }
     setUploading(true);
     try {
+      const data = await file.arrayBuffer();
       const r = await api.upload(code, file);
       const u: UploadedPaper = { paper_id: newUploadId(), title: r.title, filename: file.name, pages: r.pages,
-        extraction_version: r.extraction_version, uploaded_utc: new Date().toISOString(), passages: r.passages };
+        extraction_version: r.extraction_version, uploaded_utc: new Date().toISOString(), passages: r.passages,
+        pdf_sha256: await fingerprint(data) };
       const next = { ...store, uploads: [...store.uploads, u], spaces: addPaper(store.spaces, toSpace, u.paper_id) };
       if (storeSize(next) > STORAGE_LIMIT) { setUploadError('This browser has no room for another uploaded paper. Remove an uploaded paper from a space first.'); return; }
+      // A copy of the PDF stays in this browser so passages can be shown in it (never on the server).
+      await savePdf(u.paper_id, data);
       setStore(next);
       if (toSpace === spaceId) { setPaperId(u.paper_id); setCurrentId(''); }
     } catch (err) {
@@ -185,6 +195,7 @@ export default function App() {
     setStore((st) => {
       const next = { ...st, spaces: removePaper(st.spaces, spaceToChange, id) };
       const unused = unusedUploads(next);
+      if (unused.length) void deletePdfs(unused);
       return { ...next, uploads: next.uploads.filter((u) => !unused.includes(u.paper_id)) };
     });
   }
@@ -211,6 +222,7 @@ export default function App() {
     setStore((st) => {
       const next = { ...st, spaces: st.spaces.filter((x) => x.id !== id) };
       const unused = unusedUploads(next);
+      if (unused.length) void deletePdfs(unused);
       return { ...next, uploads: next.uploads.filter((u) => !unused.includes(u.paper_id)) };
     });
     if (spaceId === id) openSpace(ALL);
@@ -258,7 +270,9 @@ export default function App() {
     </div></div>;
   }
 
-  return <div className="app-shell">
+  const readerUpload = rag?.source === 'upload' ? uploadFor(rag.paper_id) : undefined;
+  const readerPassage = readerUpload ? retrieved.find((p) => p.pid === readerPid) : undefined;
+  return <div className={`app-shell ${readerPassage ? 'reading-document' : ''}`}>
     <aside className="sidebar">
       <div className="brand"><img src="/favicon.svg" alt=""/><span>PaperLens<span className="brand-dot">.</span></span></div>
       <div className="workspace-label">YOUR WORKSPACE</div>
@@ -282,7 +296,7 @@ export default function App() {
       <div className="sidebar-bottom">
         <div className="little-note"><div className="note-icon"><Leaf size={18}/></div><strong>Check the passages.</strong><p>An answer with citations still needs a reader who checks them.</p></div>
         <button className="nav-item" onClick={() => setModal('guide')}><CircleHelp size={17}/>How PaperLens works<ArrowUpRight size={13}/></button>
-        <div className="profile"><div className="avatar">P</div><div><strong>Research prototype</strong><span>pipeline {info?.pipeline ?? 'v1'} · {info?.app ?? 'app v1.5'}</span></div><button aria-label="Open settings and records" onClick={() => setModal('settings')}><Settings2 size={17}/></button></div>
+        <div className="profile"><div className="avatar">P</div><div><strong>Research prototype</strong><span>pipeline {info?.pipeline ?? 'v1'} · {info?.app ?? 'app v1.6'}</span></div><button aria-label="Open settings and records" onClick={() => setModal('settings')}><Settings2 size={17}/></button></div>
       </div>
     </aside>
     <div className="workspace">
@@ -290,7 +304,7 @@ export default function App() {
       <main className="main-area">
         <section className="intro"><div className="eyebrow"><span/>YOUR RESEARCH, A LITTLE CLEARER</div><h1>Big questions. <span>Checkable answers.</span></h1><p>Ask about a paper, follow the evidence, and make up your own mind.</p></section>
         <div className="space-context" data-testid="space-context"><span>{spaceId === ALL ? <Library size={16}/> : <FolderOpen size={16}/>}{spaceName(spaceId, store.spaces)}<span className="space-scope">{spaceId === ALL ? 'The 23 selected PeerQA papers' : 'Questions stay in this space · one paper per question'}</span></span><button onClick={() => openLibrary(spaceId)}>{spaceId === ALL ? 'View paper library' : 'View space library'}<ArrowUpRight size={14}/></button></div>
-        <div className="research-grid">
+        <div className={`research-grid ${readerPassage ? 'with-document' : ''}`}>
           <div className="chat-column">
             {space && spacePapers.length === 0 ? <div className="space-empty"><FolderOpen size={32}/><h2>What will you explore here?</h2><p>Add papers to {space.name}, then ask about one of them. The questions you ask here stay in this space.</p><button className="subtle-button" onClick={() => openLibrary(space.id)}>Add your first paper<Plus size={14}/></button></div> : <>
             <div className="paper-selector"><div className="paper-symbol"><FileText size={20}/></div><div className="paper-select-content"><label id="paper-label">YOU’RE EXPLORING</label>
@@ -328,6 +342,11 @@ export default function App() {
             <p className="composer-note"><Info size={11}/>Your question, the paper’s title and the retrieved paragraphs are sent to Groq. Always check the retrieved passages. <button className="inline-link" onClick={() => setModal('privacy')}>What is sent where</button></p>
             </>}
           </div>
+          {readerPassage && readerUpload ? <Suspense fallback={<aside className="pdf-reader"><p className="pdf-load-status" role="status"><Loader2 size={14} className="spin"/>Opening the PDF reader…</p></aside>}>
+            <PdfReader paperId={readerUpload.paper_id} title={readerUpload.title} filename={readerUpload.filename} pdfSha={readerUpload.pdf_sha256} pageCount={readerUpload.pages}
+              passage={{ pid: readerPassage.pid, pages: readerPassage.pages ?? [], text: readerPassage.text }}
+              onClose={() => { const id = readerPid; setReaderPid(''); window.setTimeout(() => document.getElementById(`passage-${id}`)?.scrollIntoView({ block: 'nearest' }), 60); }}/>
+          </Suspense> :
           <aside className="evidence-panel" aria-label="Retrieved passages"><div className="evidence-heading"><div><BookOpen size={18}/><h2>Retrieved passages</h2></div><span>{retrieved.length} passages</span></div>
             <p className="evidence-description">Passages retrieved for this question. Retrieval does not guarantee that they support the answer.</p>
             {rag && <p className="panel-run" data-testid="panel-run">For <span className="mono">{rag.run_id}</span>: “{rag.question}”</p>}
@@ -340,11 +359,12 @@ export default function App() {
               {retrieved.length > 0 && <div className="evidence-key"><span className="key-dot"/>Cited passages first<span className="rank-note">Then by retrieval rank</span></div>}
               <div className="passage-list" id="passage-list">{ordered.map((p) => <article id={`passage-${p.pid}`} key={`${runId}-${p.pid}`} data-pid={p.pid} className={`passage ${cited.includes(p.pid) ? 'cited' : ''} ${selectedPassage === p.pid ? 'selected-passage' : ''}`}>
                 <div className="passage-header"><span className="passage-id">{p.pid}</span><span>Rank {p.rank}</span>{pageLabel(p.pages) && <span className="passage-page">{pageLabel(p.pages)}</span>}{cited.includes(p.pid) && <span className="cited-label"><Check size={11}/>Cited</span>}</div>
-                <h3>{p.heading || 'Paragraph'}</h3><p>{p.text}</p></article>)}
+                <h3>{p.heading || 'Paragraph'}</h3><p>{p.text}</p>
+                {readerUpload && <button className="passage-pdf-action" type="button" data-testid="open-in-pdf" onClick={() => { setSelectedPassage(p.pid); setReaderPid(p.pid); }}><FileText size={15}/>Show in the original PDF{pageLabel(p.pages) ? ` (${pageLabel(p.pages)})` : ''}</button>}</article>)}
                 {retrieved.length === 0 && <p className="evidence-empty">Ask a question to see the passages retrieved for it.</p>}
               </div>
             </>}
-            <div className="evidence-footer"><ShieldCheck size={13}/>Every passage supplied to the model for this answer is listed here.</div></aside>
+            <div className="evidence-footer"><ShieldCheck size={13}/>Every passage supplied to the model for this answer is listed here.</div></aside>}
         </div>
       </main>
       <footer className="page-footer"><span>PaperLens research prototype · PeerQA papers (CC BY-NC-SA 4.0)</span><span>pipeline {info?.pipeline ?? 'v1'}<span className="footer-dot"/></span></footer>
@@ -394,7 +414,7 @@ export default function App() {
                 <button className="primary-button" type="submit" disabled={!paperToAdd}>Add paper<Plus size={14}/></button></div></form>}
               <div className="upload-section" data-testid="upload-section">
                 <h3 className="space-section-heading">Upload a scientific paper (PDF)</h3>
-                <p className="upload-note">{info?.upload_notice ?? 'Uploads are meant for scientific papers; PaperLens does not check what you upload. Your PDF is processed temporarily on the server and is not stored there. The extracted text is kept in this browser.'}</p>
+                <p className="upload-note">{info?.upload_notice ?? 'Uploads are meant for scientific papers; PaperLens does not check what you upload. Your PDF is processed temporarily on the server and is not stored there. The extracted text and a copy of the PDF are kept in this browser, so you can see passages in the original.'}</p>
                 <p className="upload-note">One text-based PDF at a time, up to {info?.upload_limits?.max_mb ?? 15} MB and {info?.upload_limits?.max_pages ?? 40} pages. Scanned PDFs cannot be read.</p>
                 <input ref={fileInput} id="upload-file" type="file" accept="application/pdf,.pdf" className="visually-hidden" aria-label="Choose a PDF to upload" onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadPdf(f, lib.id); }}/>
                 <button className="primary-button" type="button" disabled={uploading} onClick={() => fileInput.current?.click()}>{uploading ? <><Loader2 size={14} className="spin"/>Reading the PDF…</> : <><Upload size={14}/>Choose a PDF</>}</button>
@@ -407,10 +427,10 @@ export default function App() {
         })()}
       </div>}
       {modal === 'history' && <div className="dialog-list">{store.entries.length === 0 && <p className="dialog-empty">No runs yet.</p>}{store.entries.map((e) => { const gone = Boolean(e.space_id) && !store.spaces.some((x) => x.id === e.space_id); return <button key={e.id} disabled={gone} onClick={() => { setSpaceId(e.space_id ?? ALL); setPaperId(e.paper_id); setCurrentId(e.id); setCompare(false); setModal(''); }}><MessageSquare size={16}/><span>{e.id} · {e.question}<small className="run-space">{spaceName(e.space_id, store.spaces)}{gone ? ' · kept in your records and the export' : ''}</small></span><ChevronRight size={15}/></button>; })}</div>}
-      {modal === 'guide' && <div className="guide-content"><h3>1. Choose a paper and ask a question</h3><p>PaperLens finds the 10 paragraphs of the paper that best match your question (BM25 retrieval) and asks a language model to answer only from them.</p><h3>2. Follow the citations</h3><p>Click a paragraph ID to highlight it. Cited paragraphs come first; the others keep their retrieval rank. A citation shows where to look; check whether the paragraph really supports the claim. A red ID was not among the retrieved paragraphs.</p><h3>3. Look at what is missing</h3><p>If the retrieved paragraphs do not contain part of the answer, PaperLens says so. That describes these paragraphs, not the whole paper. In that case the retrieved-passages section starts collapsed; open it to inspect all passages, or click a citation to jump to one.</p><h3>4. Compare and give feedback</h3><p>The no-passages answer comes from the same model with only the title and the question. Feedback is linked to each answer’s run ID. Each question is answered on its own; earlier questions are not sent.</p><h3>5. Upload a scientific paper</h3><p>In a subject space you can upload one text-based scientific-paper PDF. PaperLens extracts its text into numbered passages (with page numbers) and answers in the same way, from 10 retrieved passages. Extraction can damage formulas, symbols and tables, and answers about uploaded papers have not been evaluated, so check them against the passages and the paper.</p></div>}
+      {modal === 'guide' && <div className="guide-content"><h3>1. Choose a paper and ask a question</h3><p>PaperLens finds the 10 paragraphs of the paper that best match your question (BM25 retrieval) and asks a language model to answer only from them.</p><h3>2. Follow the citations</h3><p>Click a paragraph ID to highlight it. Cited paragraphs come first; the others keep their retrieval rank. A citation shows where to look; check whether the paragraph really supports the claim. A red ID was not among the retrieved paragraphs.</p><h3>3. Look at what is missing</h3><p>If the retrieved paragraphs do not contain part of the answer, PaperLens says so. That describes these paragraphs, not the whole paper. In that case the retrieved-passages section starts collapsed; open it to inspect all passages, or click a citation to jump to one.</p><h3>4. Compare and give feedback</h3><p>The no-passages answer comes from the same model with only the title and the question. Feedback is linked to each answer’s run ID. Each question is answered on its own; earlier questions are not sent.</p><h3>5. Upload a scientific paper</h3><p>In a subject space you can upload one text-based scientific-paper PDF. PaperLens extracts its text into numbered passages (with page numbers) and answers in the same way, from 10 retrieved passages. Extraction can damage formulas, symbols and tables, and answers about uploaded papers have not been evaluated, so check them against the passages and the paper.</p><h3>6. See a passage in your PDF</h3><p>For an uploaded paper, choose “Show in the original PDF” under a retrieved passage. PaperLens opens that page of your own PDF, kept in this browser, and highlights the passage where it can find it. Tables, formulas and figure text are often not highlighted, because extraction changes them; the right page still opens.</p></div>}
       {modal === 'privacy' && <div className="guide-content"><p>{info?.notice}</p>{info?.upload_notice && <><h3>Uploaded papers</h3><p>{info.upload_notice}</p></>}<p>The access code limits the app to invited testers, so the free model allowance is not used up by others.</p></div>}
       {modal === 'settings' && <div className="settings-list"><div><span>Model</span><strong>{info?.model}</strong></div><div><span>Retrieved passages</span><strong>{info?.k}</strong></div><div><span>Version</span><strong>pipeline {info?.pipeline}, {info?.app}</strong></div><div><span>Pipeline files verified</span><strong>{info?.verified ? 'Yes' : 'No'}</strong></div><div><span>Records in this browser</span><strong>{store.entries.length} questions, {store.feedback.length} feedback, {store.spaces.length} spaces, {store.uploads.length} uploaded papers</strong></div>
-        <button className="primary-button" onClick={() => exportStore(store, info?.app ?? 'app v1.5')}><Download size={15}/>Export records (JSON)</button>
+        <button className="primary-button" onClick={() => exportStore(store, info?.app ?? 'app v1.6')}><Download size={15}/>Export records (JSON)</button>
         <p>The researcher exports these records after each session; the server does not keep them.</p>
         <button className="subtle-button" onClick={() => { setCode(''); writeCode(''); setModal(''); }}>Sign out (forget the access code)</button></div>}
       {modal === 'run' && rag && <div className="settings-list"><div><span>Mode</span><strong>RAG{entry?.baseline ? ' + no-passages comparison' : ''}</strong></div><div><span>Version</span><strong>pipeline {rag.pipeline}, {rag.app}</strong></div><div><span>Finish</span><strong>{rag.finish_reason}</strong></div><div><span>Tokens (prompt / completion)</span><strong>{String(rag.usage?.prompt_tokens ?? '–')} / {String(rag.usage?.completion_tokens ?? '–')}</strong></div>

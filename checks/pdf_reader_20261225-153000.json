@@ -1,0 +1,906 @@
+{
+ "summary": {
+  "passages_opened": 100,
+  "highlighted": 100,
+  "not_highlighted": 0
+ },
+ "checks": [
+  {
+   "check": "2020.coling-main.420.pdf: reader opened the passage page for every passage",
+   "pass": true,
+   "detail": "20 passages"
+  },
+  {
+   "check": "2020.coling-main.420.pdf: highlighted passages",
+   "pass": true,
+   "detail": "20 of 20 found"
+  },
+  {
+   "check": "P17-1054.pdf: reader opened the passage page for every passage",
+   "pass": true,
+   "detail": "20 passages"
+  },
+  {
+   "check": "P17-1054.pdf: highlighted passages",
+   "pass": true,
+   "detail": "20 of 20 found"
+  },
+  {
+   "check": "d5ra09726f.pdf: reader opened the passage page for every passage",
+   "pass": true,
+   "detail": "20 passages"
+  },
+  {
+   "check": "d5ra09726f.pdf: highlighted passages",
+   "pass": true,
+   "detail": "20 of 20 found"
+  },
+  {
+   "check": "s41598-025-27067-w.pdf: reader opened the passage page for every passage",
+   "pass": true,
+   "detail": "20 passages"
+  },
+  {
+   "check": "s41598-025-27067-w.pdf: highlighted passages",
+   "pass": true,
+   "detail": "20 of 20 found"
+  },
+  {
+   "check": "soric2026benchmarking.pdf: reader opened the passage page for every passage",
+   "pass": true,
+   "detail": "20 passages"
+  },
+  {
+   "check": "soric2026benchmarking.pdf: highlighted passages",
+   "pass": true,
+   "detail": "20 of 20 found"
+  },
+  {
+   "check": "after a reload the answer and its passages are still shown",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "after a reload the reader opens from the browser copy",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "without a browser copy the reader asks for the PDF again",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "a different PDF is refused",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "the same PDF is accepted and shown",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "phone: the reader fits the screen width",
+   "pass": true,
+   "detail": "{'x': 38.5, 'y': 20, 'width': 331.5, 'height': 804}"
+  },
+  {
+   "check": "no page errors",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "results": {
+  "2020.coling-main.420.pdf": [
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P38",
+    "pages": "pp. 4\u20135",
+    "opened_page": 4,
+    "highlight": "found",
+    "rects": 3
+   },
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P8",
+    "pages": "pp. 1\u20132",
+    "opened_page": 1,
+    "highlight": "found",
+    "rects": 6
+   },
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P26",
+    "pages": "p. 4",
+    "opened_page": 4,
+    "highlight": "found",
+    "rects": 9
+   },
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P80",
+    "pages": "p. 8",
+    "opened_page": 8,
+    "highlight": "found",
+    "rects": 5
+   },
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P149",
+    "pages": "p. 13",
+    "opened_page": 13,
+    "highlight": "found",
+    "rects": 4
+   },
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P14",
+    "pages": "p. 2",
+    "opened_page": 2,
+    "highlight": "found",
+    "rects": 8
+   },
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P85",
+    "pages": "p. 9",
+    "opened_page": 9,
+    "highlight": "found",
+    "rects": 2
+   },
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P33",
+    "pages": "p. 4",
+    "opened_page": 4,
+    "highlight": "found",
+    "rects": 7
+   },
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P30",
+    "pages": "p. 4",
+    "opened_page": 4,
+    "highlight": "found",
+    "rects": 2
+   },
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P51",
+    "pages": "p. 6",
+    "opened_page": 6,
+    "highlight": "found",
+    "rects": 5
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P2",
+    "pages": "p. 1",
+    "opened_page": 1,
+    "highlight": "found",
+    "rects": 8
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P76",
+    "pages": "p. 8",
+    "opened_page": 8,
+    "highlight": "found",
+    "rects": 3
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P51",
+    "pages": "p. 6",
+    "opened_page": 6,
+    "highlight": "found",
+    "rects": 5
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P44",
+    "pages": "p. 5",
+    "opened_page": 5,
+    "highlight": "found",
+    "rects": 5
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P38",
+    "pages": "pp. 4\u20135",
+    "opened_page": 4,
+    "highlight": "found",
+    "rects": 3
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P8",
+    "pages": "pp. 1\u20132",
+    "opened_page": 1,
+    "highlight": "found",
+    "rects": 6
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P79",
+    "pages": "p. 8",
+    "opened_page": 8,
+    "highlight": "found",
+    "rects": 7
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P41",
+    "pages": "p. 5",
+    "opened_page": 5,
+    "highlight": "found",
+    "rects": 5
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P71",
+    "pages": "p. 8",
+    "opened_page": 8,
+    "highlight": "found",
+    "rects": 4
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P19",
+    "pages": "pp. 2\u20133",
+    "opened_page": 2,
+    "highlight": "found",
+    "rects": 2
+   }
+  ],
+  "P17-1054.pdf": [
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P3",
+    "pages": "p. 1",
+    "opened_page": 1,
+    "highlight": "found",
+    "rects": 21
+   },
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P27",
+    "pages": "p. 3",
+    "opened_page": 3,
+    "highlight": "found",
+    "rects": 8
+   },
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P78",
+    "pages": "p. 8",
+    "opened_page": 8,
+    "highlight": "found",
+    "rects": 3
+   },
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P65",
+    "pages": "p. 6",
+    "opened_page": 6,
+    "highlight": "found",
+    "rects": 13
+   },
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P15",
+    "pages": "p. 2",
+    "opened_page": 2,
+    "highlight": "found",
+    "rects": 19
+   },
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P72",
+    "pages": "p. 7",
+    "opened_page": 7,
+    "highlight": "found",
+    "rects": 14
+   },
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P91",
+    "pages": "p. 9",
+    "opened_page": 9,
+    "highlight": "found",
+    "rects": 6
+   },
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P10",
+    "pages": "pp. 1\u20132",
+    "opened_page": 1,
+    "highlight": "found",
+    "rects": 4
+   },
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P48",
+    "pages": "p. 5",
+    "opened_page": 5,
+    "highlight": "found",
+    "rects": 5
+   },
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P45",
+    "pages": "p. 5",
+    "opened_page": 5,
+    "highlight": "found",
+    "rects": 6
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P54",
+    "pages": "p. 5",
+    "opened_page": 5,
+    "highlight": "found",
+    "rects": 7
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P72",
+    "pages": "p. 7",
+    "opened_page": 7,
+    "highlight": "found",
+    "rects": 14
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P75",
+    "pages": "p. 7",
+    "opened_page": 7,
+    "highlight": "found",
+    "rects": 4
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P66",
+    "pages": "pp. 6\u20137",
+    "opened_page": 6,
+    "highlight": "found",
+    "rects": 10
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P15",
+    "pages": "p. 2",
+    "opened_page": 2,
+    "highlight": "found",
+    "rects": 19
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P19",
+    "pages": "p. 2",
+    "opened_page": 2,
+    "highlight": "found",
+    "rects": 6
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P6",
+    "pages": "p. 1",
+    "opened_page": 1,
+    "highlight": "found",
+    "rects": 19
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P59",
+    "pages": "p. 6",
+    "opened_page": 6,
+    "highlight": "found",
+    "rects": 21
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P81",
+    "pages": "pp. 8\u20139",
+    "opened_page": 8,
+    "highlight": "found",
+    "rects": 11
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P18",
+    "pages": "p. 2",
+    "opened_page": 2,
+    "highlight": "found",
+    "rects": 15
+   }
+  ],
+  "d5ra09726f.pdf": [
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P31",
+    "pages": "p. 3",
+    "opened_page": 3,
+    "highlight": "found",
+    "rects": 7
+   },
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P43",
+    "pages": "p. 4",
+    "opened_page": 4,
+    "highlight": "found",
+    "rects": 7
+   },
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P62",
+    "pages": "p. 6",
+    "opened_page": 6,
+    "highlight": "found",
+    "rects": 9
+   },
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P9",
+    "pages": "p. 1",
+    "opened_page": 1,
+    "highlight": "found",
+    "rects": 15
+   },
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P29",
+    "pages": "p. 3",
+    "opened_page": 3,
+    "highlight": "found",
+    "rects": 8
+   },
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P44",
+    "pages": "p. 4",
+    "opened_page": 4,
+    "highlight": "found",
+    "rects": 11
+   },
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P41",
+    "pages": "p. 4",
+    "opened_page": 4,
+    "highlight": "found",
+    "rects": 7
+   },
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P46",
+    "pages": "pp. 4\u20135",
+    "opened_page": 4,
+    "highlight": "found",
+    "rects": 7
+   },
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P73",
+    "pages": "p. 6",
+    "opened_page": 6,
+    "highlight": "found",
+    "rects": 10
+   },
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P24",
+    "pages": "p. 3",
+    "opened_page": 3,
+    "highlight": "found",
+    "rects": 6
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P15",
+    "pages": "p. 2",
+    "opened_page": 2,
+    "highlight": "found",
+    "rects": 10
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P24",
+    "pages": "p. 3",
+    "opened_page": 3,
+    "highlight": "found",
+    "rects": 6
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P51",
+    "pages": "p. 4",
+    "opened_page": 4,
+    "highlight": "found",
+    "rects": 14
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P44",
+    "pages": "p. 4",
+    "opened_page": 4,
+    "highlight": "found",
+    "rects": 11
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P26",
+    "pages": "p. 3",
+    "opened_page": 3,
+    "highlight": "found",
+    "rects": 9
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P63",
+    "pages": "p. 6",
+    "opened_page": 6,
+    "highlight": "found",
+    "rects": 14
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P64",
+    "pages": "p. 6",
+    "opened_page": 6,
+    "highlight": "found",
+    "rects": 6
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P67",
+    "pages": "p. 6",
+    "opened_page": 6,
+    "highlight": "found",
+    "rects": 6
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P56",
+    "pages": "p. 5",
+    "opened_page": 5,
+    "highlight": "found",
+    "rects": 13
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P58",
+    "pages": "p. 5",
+    "opened_page": 5,
+    "highlight": "found",
+    "rects": 5
+   }
+  ],
+  "s41598-025-27067-w.pdf": [
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P2",
+    "pages": "p. 1",
+    "opened_page": 1,
+    "highlight": "found",
+    "rects": 10
+   },
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P79",
+    "pages": "p. 5",
+    "opened_page": 5,
+    "highlight": "found",
+    "rects": 9
+   },
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P87",
+    "pages": "p. 6",
+    "opened_page": 6,
+    "highlight": "found",
+    "rects": 5
+   },
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P10",
+    "pages": "p. 2",
+    "opened_page": 2,
+    "highlight": "found",
+    "rects": 9
+   },
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P204",
+    "pages": "p. 14",
+    "opened_page": 14,
+    "highlight": "found",
+    "rects": 2
+   },
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P116",
+    "pages": "p. 10",
+    "opened_page": 10,
+    "highlight": "found",
+    "rects": 8
+   },
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P202",
+    "pages": "p. 14",
+    "opened_page": 14,
+    "highlight": "found",
+    "rects": 3
+   },
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P122",
+    "pages": "p. 11",
+    "opened_page": 11,
+    "highlight": "found",
+    "rects": 8
+   },
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P124",
+    "pages": "p. 11",
+    "opened_page": 11,
+    "highlight": "found",
+    "rects": 9
+   },
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P81",
+    "pages": "p. 5",
+    "opened_page": 5,
+    "highlight": "found",
+    "rects": 6
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P91",
+    "pages": "p. 6",
+    "opened_page": 6,
+    "highlight": "found",
+    "rects": 8
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P12",
+    "pages": "p. 2",
+    "opened_page": 2,
+    "highlight": "found",
+    "rects": 9
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P71",
+    "pages": "p. 4",
+    "opened_page": 4,
+    "highlight": "found",
+    "rects": 6
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P110",
+    "pages": "p. 9",
+    "opened_page": 9,
+    "highlight": "found",
+    "rects": 7
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P103",
+    "pages": "p. 8",
+    "opened_page": 8,
+    "highlight": "found",
+    "rects": 9
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P51",
+    "pages": "p. 3",
+    "opened_page": 3,
+    "highlight": "found",
+    "rects": 4
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P124",
+    "pages": "p. 11",
+    "opened_page": 11,
+    "highlight": "found",
+    "rects": 9
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P62",
+    "pages": "p. 3",
+    "opened_page": 3,
+    "highlight": "found",
+    "rects": 3
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P64",
+    "pages": "p. 3",
+    "opened_page": 3,
+    "highlight": "found",
+    "rects": 2
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P79",
+    "pages": "p. 5",
+    "opened_page": 5,
+    "highlight": "found",
+    "rects": 9
+   }
+  ],
+  "soric2026benchmarking.pdf": [
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P27",
+    "pages": "p. 3",
+    "opened_page": 3,
+    "highlight": "found",
+    "rects": 11
+   },
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P85",
+    "pages": "pp. 6\u20137",
+    "opened_page": 6,
+    "highlight": "found",
+    "rects": 6
+   },
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P11",
+    "pages": "p. 1",
+    "opened_page": 1,
+    "highlight": "found",
+    "rects": 10
+   },
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P68",
+    "pages": "p. 5",
+    "opened_page": 5,
+    "highlight": "found",
+    "rects": 13
+   },
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P62",
+    "pages": "p. 5",
+    "opened_page": 5,
+    "highlight": "found",
+    "rects": 10
+   },
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P65",
+    "pages": "p. 5",
+    "opened_page": 5,
+    "highlight": "found",
+    "rects": 6
+   },
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P41",
+    "pages": "pp. 3\u20134",
+    "opened_page": 3,
+    "highlight": "found",
+    "rects": 10
+   },
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P93",
+    "pages": "p. 7",
+    "opened_page": 7,
+    "highlight": "found",
+    "rects": 18
+   },
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P120",
+    "pages": "p. 9",
+    "opened_page": 9,
+    "highlight": "found",
+    "rects": 17
+   },
+   {
+    "question": "What method do the authors propose and how is it evaluated?",
+    "pid": "P48",
+    "pages": "p. 4",
+    "opened_page": 4,
+    "highlight": "found",
+    "rects": 10
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P3",
+    "pages": "p. 1",
+    "opened_page": 1,
+    "highlight": "found",
+    "rects": 3
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P103",
+    "pages": "p. 8",
+    "opened_page": 8,
+    "highlight": "found",
+    "rects": 2
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P95",
+    "pages": "pp. 7\u20138",
+    "opened_page": 7,
+    "highlight": "found",
+    "rects": 4
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P93",
+    "pages": "p. 7",
+    "opened_page": 7,
+    "highlight": "found",
+    "rects": 18
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P13",
+    "pages": "p. 2",
+    "opened_page": 2,
+    "highlight": "found",
+    "rects": 16
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P14",
+    "pages": "p. 2",
+    "opened_page": 2,
+    "highlight": "found",
+    "rects": 7
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P11",
+    "pages": "p. 1",
+    "opened_page": 1,
+    "highlight": "found",
+    "rects": 10
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P119",
+    "pages": "p. 9",
+    "opened_page": 9,
+    "highlight": "found",
+    "rects": 15
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P94",
+    "pages": "p. 7",
+    "opened_page": 7,
+    "highlight": "found",
+    "rects": 4
+   },
+   {
+    "question": "What are the main results and limitations?",
+    "pid": "P27",
+    "pages": "p. 3",
+    "opened_page": 3,
+    "highlight": "found",
+    "rects": 11
+   }
+  ]
+ }
+}
