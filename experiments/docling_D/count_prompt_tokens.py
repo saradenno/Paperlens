@@ -7,18 +7,24 @@ Groq's reported prompt_tokens also include the chat template. The overhead is me
 seven control prompts that are identical to Upload experiment 7's D prompts (same text, Groq counts
 known), and added to every count so the numbers are comparable with Groq's.
 
-Usage: python3 experiments/docling_D/count_prompt_tokens.py RUN_DIR/dm_prompts.json EXP7_DIR/responses.jsonl
+Usage: python3 experiments/docling_D/count_prompt_tokens.py [dm_prompts.json] [exp7 responses.jsonl]
+(without arguments it uses the experiment 8 and experiment 7 run folders)
 """
 import json
 import statistics
 import sys
+from pathlib import Path
 
 import tiktoken
 
+RUNS = Path(__file__).resolve().parent / "runs"
+PROMPTS = sys.argv[1] if len(sys.argv) > 1 else str(RUNS / "dm_DM_20261225" / "dm_prompts.json")
+EXP7 = sys.argv[2] if len(sys.argv) > 2 else str(RUNS / "answer_validation_calls_20261225-105554" / "responses.jsonl")
+
 enc = tiktoken.get_encoding("o200k_base")
-prompts = json.load(open(sys.argv[1]))
+prompts = json.load(open(PROMPTS))
 groq = {}
-for line in open(sys.argv[2]):
+for line in open(EXP7):
     r = json.loads(line)
     if r["version"] == "D":
         groq[r["body"]["messages"][0]["content"]] = r["usage"]["prompt_tokens"]
@@ -34,4 +40,4 @@ for q, r in rows.items():
     a, b = r["D2"], r["D-M"]
     print(f"{q:4s} D2 {a['groq_equivalent']:5d} (measured {a['groq_measured']})  D-M {b['groq_equivalent']:5d}  "
           f"change {100 * (b['groq_equivalent'] - a['groq_equivalent']) / a['groq_equivalent']:+.0f}%")
-json.dump({"overhead": overhead, "rows": rows}, open(sys.argv[1].replace("dm_prompts.json", "dm_tokens.json"), "w"), indent=1)
+json.dump({"overhead": overhead, "rows": rows}, open(PROMPTS.replace("dm_prompts.json", "dm_tokens.json"), "w"), indent=1)
