@@ -15,9 +15,15 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-import jobs
-import service
-import upload as upload_extraction
+import sys
+
+# service.py changes the working folder to the data folder when it loads, so a relative entry
+# on sys.path (as `uvicorn main:app` uses) would stop finding the backend's own modules.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import jobs  # noqa: E402
+import service  # noqa: E402
+import upload as upload_extraction  # noqa: E402
 
 app = FastAPI(title="PaperLens", docs_url=None, redoc_url=None)
 DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"
