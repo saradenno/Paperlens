@@ -16,7 +16,7 @@ Citations show which paragraphs the model referred to; they do not prove that an
 
 ## Data and licence
 
-The PeerQA text is **not** stored in this repository. `scripts/fetch_peerqa.py` downloads PeerQA v1.0 from [TUdatalib](https://tudatalib.ulb.tu-darmstadt.de/handle/tudatalib/4467) during the build, checks that `papers.jsonl` has the exact SHA-256 of the version I evaluated, keeps only the selected papers, and stops with an error otherwise.
+The PeerQA text is **not** stored in this repository. If TUdatalib's bot check blocks the build server's download, the selected papers' lines are supplied as a Render secret file (`peerqa_subset.jsonl.gz.b64`: gzip + base64 of exactly the subset), accepted only if its SHA-256 matches the subset fingerprint in `config/v1_reference.json`. `scripts/fetch_peerqa.py` downloads PeerQA v1.0 from [TUdatalib](https://tudatalib.ulb.tu-darmstadt.de/handle/tudatalib/4467) during the build, checks that `papers.jsonl` has the exact SHA-256 of the version I evaluated, keeps only the selected papers, and stops with an error otherwise.
 
 PeerQA: Baumgärtner, T., Briscoe, T., & Gurevych, I. (2025). *PeerQA: A scientific question answering dataset from peer reviews*. [arXiv:2502.13668](https://arxiv.org/abs/2502.13668). Code: [UKPLab/peerqa](https://github.com/UKPLab/peerqa). Licence: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). `config/Article-only filter.csv` contains short excerpts of two PeerQA papers and is shared under the same licence.
 

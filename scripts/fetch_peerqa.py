@@ -67,10 +67,33 @@ def download():
         raise FetchError(f"PeerQA download failed: {e}")
 
 
+# TUdatalib now puts a bot check (Anubis) in front of downloads, so a build server may get an
+# HTML page instead of the zip. Then the selected papers' lines can be supplied as a Render secret
+# file (never in GitHub): gzip + base64 of exactly the subset this script writes. It is accepted
+# only if its SHA-256 equals the subset fingerprint checked against my evaluation (v1_reference.json).
+SUBSET_SECRET = Path(os.environ.get("PAPERLENS_PEERQA_SUBSET", "/etc/secrets/peerqa_subset.jsonl.gz.b64"))
+
+
+def subset_from_secret(path):
+    import base64
+    import gzip
+    data = path.read_bytes()
+    subset = gzip.decompress(base64.b64decode(b"".join(data.split()))) if path.name.endswith(".b64") else data
+    if sha(subset) != REF["subset_sha256"]:
+        raise FetchError(f"{path} does not match the subset fingerprint (expected {REF['subset_sha256']}, "
+                         f"got {sha(subset)}). Stopping.")
+    print(f"Using the selected papers' lines from {path}: matches the v1 subset fingerprint")
+    return subset
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--zip", help="use this zip instead of downloading")
     a = ap.parse_args()
+    if not a.zip and SUBSET_SECRET.exists():
+        write_outputs(subset_from_secret(SUBSET_SECRET), source=f"secret file {SUBSET_SECRET.name}",
+                      zip_sha=None, source_sha=REF["papers_jsonl_sha256"] + " (verified when the subset was made)")
+        return
     raw = Path(a.zip).read_bytes() if a.zip else download()
     print(f"zip: {len(raw):,} bytes, sha256 {sha(raw)}")
     try:
@@ -95,6 +118,15 @@ def main():
     found = {json.loads(line)["paper_id"] for line in lines}
     if found != ids:
         raise FetchError(f"Papers missing from the release: {sorted(ids - found)}")
+    write_outputs(subset, source=URL, zip_sha=sha(raw), source_sha=got)
+
+
+def write_outputs(subset, source, zip_sha, source_sha):
+    ids = set(REF["paper_ids"])
+    lines = subset.decode("utf-8").splitlines(keepends=True)
+    found = {json.loads(line)["paper_id"] for line in lines}
+    if found != ids:
+        raise FetchError(f"Papers missing from the subset: {sorted(ids - found)}")
 
     filt = ROOT / "config" / "Article-only filter.csv"
     if sha(filt.read_bytes()) != REF["filter_sha256"]:
@@ -118,7 +150,7 @@ def main():
     listing.sort(key=lambda p: p["title"].lower())
     (OUT / "papers.json").write_text(json.dumps(listing, indent=1, ensure_ascii=False), encoding="utf-8")
     (OUT / "data_manifest.json").write_text(json.dumps({
-        "source": URL, "zip_sha256": sha(raw), "source_sha256": got, "subset_sha256": sha(subset),
+        "source": source, "zip_sha256": zip_sha, "source_sha256": source_sha, "subset_sha256": sha(subset),
         "subset_lines": len(lines), "papers": len(listing), "filter_sha256": REF["filter_sha256"],
         "licence": "CC BY-NC-SA 4.0 (PeerQA); see ATTRIBUTION.txt"}, indent=1), encoding="utf-8")
     print(f"Wrote {len(lines)} lines for {len(listing)} papers to {OUT}")
