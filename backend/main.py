@@ -81,7 +81,10 @@ class FeedbackIn(BaseModel):
 def health():
     v = service.VERIFICATION
     return {"status": "ok", "app": v["app"], "pipeline": v["pipeline"], "verified": v["verified"],
-            "files": {k: c["match"] for k, c in v["files"].items()}}
+            "files": {k: c["match"] for k, c in v["files"].items()},
+            # what testers use: code revision (set by Render at deploy time) and the upload extractor
+            "commit": os.environ.get("RENDER_GIT_COMMIT", "local")[:12],
+            "upload_extraction": upload_extraction.EXTRACTION_VERSION}
 
 
 @app.get("/api/info")
