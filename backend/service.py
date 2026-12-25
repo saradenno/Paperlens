@@ -31,7 +31,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 PIPELINE_DIR = HERE / "pipeline"
 DATA_DIR = Path(os.environ.get("PAPERLENS_DATA_DIR", HERE / "data")).resolve()
-APP_VERSION = "app v1.4"  # v1.1: passage display; v1.2: shared queue and rate-limit handling; v1.3: subject spaces (interface only). Pipeline v1 unchanged
+APP_VERSION = "app v1.5"  # v1.1: passage display; v1.2: shared queue and rate-limit handling; v1.3: subject spaces (interface only); v1.4: one-PDF upload (extraction B); v1.5: larger, more readable text (interface only). Pipeline v1 unchanged
 
 # Fingerprints from Config/v1/manifest.json (frozen on 19 December 2026, run 20261219-104355).
 V1_SHA256 = {

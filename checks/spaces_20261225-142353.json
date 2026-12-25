@@ -1,0 +1,101 @@
+{
+ "app": "app v1.3",
+ "checks": [
+  {
+   "check": "settings button reachable on an 800 px high screen",
+   "passed": true
+  },
+  {
+   "check": "starts in All PeerQA papers",
+   "passed": true
+  },
+  {
+   "check": "new space opens its empty library",
+   "passed": true
+  },
+  {
+   "check": "two papers added, in order",
+   "passed": true
+  },
+  {
+   "check": "space library offers adding PeerQA papers and uploading a scientific paper",
+   "passed": true
+  },
+  {
+   "check": "space context shows the space and its rule",
+   "passed": true
+  },
+  {
+   "check": "paper picker offers only the space papers",
+   "passed": true
+  },
+  {
+   "check": "question from All PeerQA papers not shown in the space",
+   "passed": true
+  },
+  {
+   "check": "creating, adding and opening a space made no model request",
+   "passed": true
+  },
+  {
+   "check": "space question shown in its sidebar list",
+   "passed": true
+  },
+  {
+   "check": "All PeerQA papers keeps its own question, not the space one",
+   "passed": true
+  },
+  {
+   "check": "back in the space, its question and passages return",
+   "passed": true
+  },
+  {
+   "check": "removing the selected paper switches to the remaining one",
+   "passed": true
+  },
+  {
+   "check": "empty space asks for a first paper and has no question box",
+   "passed": true
+  },
+  {
+   "check": "spaces survive a page reload",
+   "passed": true
+  },
+  {
+   "check": "recent runs name the space of each question",
+   "passed": true
+  },
+  {
+   "check": "delete asks first and says questions stay",
+   "passed": true
+  },
+  {
+   "check": "deleted space gone from the sidebar",
+   "passed": true
+  },
+  {
+   "check": "its question stays in recent runs, marked",
+   "passed": true
+  },
+  {
+   "check": "export keeps the space question with its space id and all 10 passages",
+   "passed": true
+  },
+  {
+   "check": "export lists the remaining spaces",
+   "passed": true
+  },
+  {
+   "check": "only the two questions asked made model requests",
+   "passed": false
+  },
+  {
+   "check": "library opens on a phone-sized screen",
+   "passed": true
+  },
+  {
+   "check": "no page errors",
+   "passed": true
+  }
+ ]
+}
