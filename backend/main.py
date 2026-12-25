@@ -36,7 +36,8 @@ NOTICE = ("When you ask a question, your question and the paper you chose are se
 
 UPLOAD_NOTICE = ("Uploads are meant for scientific papers; PaperLens does not check what you upload. Your PDF is "
                  "processed temporarily on the PaperLens server to extract its text, and is not stored there. The "
-                 "extracted text is kept in this browser. When you ask a question, your question, the paper's title "
+                 "extracted text and a copy of the PDF are kept in this browser, so you can see a passage in the "
+                 "original PDF. When you ask a question, your question, the paper's title "
                  "and the 10 retrieved passages are sent to Groq to generate the answer. Answers about uploaded "
                  "papers have not been evaluated: check them against the passages and the paper.")
 
