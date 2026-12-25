@@ -44,10 +44,12 @@ def fake(key, body, max_attempts=3):
         import re as _re
         pids = _re.findall(r"^\[P(\d+)\]", allc, _re.M)
         txt = f"Answer: Part of this is answered [P{pids[2]}].\nWhat's missing: The retrieved passages do not give the exact numbers."
+    elif "CONTRATEST" in allc:
+        txt = "Answer: A test answer citing [P2].\nWhat's missing: Nothing, but the exact value is not given."
     elif "OMITTEST" in allc:
         txt = "Answer: A test answer citing [P2] with no missing line."
     else:
-        txt = "Answer: Test answer citing [P2].\nWhat's missing: Nothing."
+        txt = "Answer: Test answer citing [P2].\nWhat's missing: Nothing - the passages answer the question."
     return [{"attempt": 1, "http_status": 200, "rate_limit_headers": {"x-ratelimit-remaining-requests": "60", "x-ratelimit-remaining-tokens": "6000"},
              "response": {"model": "fake", "choices": [{"finish_reason": "stop", "message": {"content": txt}}], "usage": {"prompt_tokens": 1, "completion_tokens": 1}}}]
 service.call_groq = fake

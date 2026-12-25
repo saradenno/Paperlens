@@ -361,3 +361,7 @@ button:focus-visible, textarea:focus-visible { outline: 2px solid var(--primary)
 /* In reading mode the sidebar keeps only the logo and the main navigation icons. */
 .reading-document > .sidebar > *:not(.brand):not(nav) { display: none; }
 @media(max-width:680px) { .reading-document > .sidebar > *:not(.brand):not(nav) { display: none; } }
+
+/* app v1.7: PDF view off when information is missing or the missing line is unclear */
+.passages-disclaimer { margin: 6px 0 0; font-size: 0.875rem; color: var(--muted-foreground); }
+.pdf-off-note { margin: 0 0 12px; padding: 10px 12px; border-radius: 8px; background: var(--muted, #f4f4f5); font-size: 0.875rem; line-height: 1.6; color: var(--muted-foreground); }

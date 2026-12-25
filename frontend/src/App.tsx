@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } 
 import { AlertTriangle, ArrowUp, ArrowUpRight, BookOpen, Check, ChevronDown, ChevronRight, CircleHelp, Clock3, Columns2, Copy, Download, FileText, FlaskConical, FolderOpen, History, Info, KeyRound, Leaf, Library, Loader2, MessageSquare, Plus, Settings2, ShieldCheck, Sparkles, ThumbsDown, ThumbsUp, Upload, X } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { answerParts, citationIds, collapsedByDefault, missingDisplay, orderedPassages, passagesToggleLabel, readableMath, unknownCitations, waitingText, type Passage } from '@/lib/answer';
+import { answerParts, citationIds, collapsedByDefault, missingDisplay, orderedPassages, pdfViewAllowed, passagesToggleLabel, readableMath, unknownCitations, waitingText, type Passage } from '@/lib/answer';
 import { api, ApiError, type Info as AppInfo, type Paper, type JobStatus, type RunRecord } from '@/lib/api';
 import { exportStore, loadStore, saveStore, type Entry, type Store } from '@/lib/records';
 import { ALL, MAX_NAME, addPaper, createSpace, entriesIn, papersIn, removePaper, spaceName } from '@/lib/spaces';
@@ -125,7 +125,7 @@ export default function App() {
     const q = question.trim();
     if (!q || busy || !paper) return;
     const askedIn = spaceId, askedAbout = paper.paper_id;
-    setBusy('rag'); setError(''); setNotice(''); setCompare(false); setCopied(false); setSelectedPassage('');
+    setBusy('rag'); setError(''); setNotice(''); setCompare(false); setCopied(false); setSelectedPassage(''); setReaderPid('');
     try {
       const up = paper.uploaded ? uploadFor(askedAbout) : undefined;
       if (paper.uploaded && !up) throw new Error('This uploaded paper is no longer in this browser. Please upload it again.');
@@ -270,7 +270,11 @@ export default function App() {
     </div></div>;
   }
 
-  const readerUpload = rag?.source === 'upload' ? uploadFor(rag.paper_id) : undefined;
+  // v1.7: the PDF view only for an upload whose answer clearly says nothing is missing, and not
+  // while a new question is being answered (the panel still shows the earlier run's passages)
+  const isUpload = rag?.source === 'upload';
+  const pdfAllowed = !!rag && isUpload && busy !== 'rag' && pdfViewAllowed(rag.missing_status, rag.missing_text ?? null);
+  const readerUpload = pdfAllowed && rag ? uploadFor(rag.paper_id) : undefined;
   const readerPassage = readerUpload ? retrieved.find((p) => p.pid === readerPid) : undefined;
   return <div className={`app-shell ${readerPassage ? 'reading-document' : ''}`}>
     <aside className="sidebar">
@@ -296,7 +300,7 @@ export default function App() {
       <div className="sidebar-bottom">
         <div className="little-note"><div className="note-icon"><Leaf size={18}/></div><strong>Check the passages.</strong><p>An answer with citations still needs a reader who checks them.</p></div>
         <button className="nav-item" onClick={() => setModal('guide')}><CircleHelp size={17}/>How PaperLens works<ArrowUpRight size={13}/></button>
-        <div className="profile"><div className="avatar">P</div><div><strong>Research prototype</strong><span>pipeline {info?.pipeline ?? 'v1'} · {info?.app ?? 'app v1.6'}</span></div><button aria-label="Open settings and records" onClick={() => setModal('settings')}><Settings2 size={17}/></button></div>
+        <div className="profile"><div className="avatar">P</div><div><strong>Research prototype</strong><span>pipeline {info?.pipeline ?? 'v1'} · {info?.app ?? 'app v1.7'}</span></div><button aria-label="Open settings and records" onClick={() => setModal('settings')}><Settings2 size={17}/></button></div>
       </div>
     </aside>
     <div className="workspace">
@@ -353,8 +357,10 @@ export default function App() {
             {busy === 'rag' && rag && <p className="panel-pending" role="status"><Loader2 size={12} className="spin"/>Retrieving passages for your new question. Until it is answered, this section shows the passages for {rag.run_id}.</p>}
             {rag && collapsible && <div className="passages-toggle">
               {!passagesOpen && <p>The answer says the retrieved passages don’t contain some of the information, so this section starts collapsed. The passages are kept in the run record.</p>}
+              <p className="passages-disclaimer" data-testid="passages-disclaimer">These retrieved passages do not necessarily answer the question.</p>
               <button className="subtle-button" aria-expanded={passagesOpen} aria-controls="passage-list" onClick={() => setPanelOpen((o) => ({ ...o, [rag.run_id]: !passagesOpen }))}>{passagesToggleLabel(retrieved.length, passagesOpen)}{passagesOpen ? <ChevronDown size={13} className="flip"/> : <ChevronDown size={13}/>}</button>
             </div>}
+            {rag && isUpload && !pdfAllowed && busy !== 'rag' && retrieved.length > 0 && <p className="pdf-off-note" data-testid="pdf-off-note">The original-PDF view is off for this answer, because {rag.missing_status === 'stated' ? 'it reports missing information' : 'it does not clearly say that nothing is missing'}. This avoids showing passages in the PDF as though they support the answer.</p>}
             {passagesOpen && <>
               {retrieved.length > 0 && <div className="evidence-key"><span className="key-dot"/>Cited passages first<span className="rank-note">Then by retrieval rank</span></div>}
               <div className="passage-list" id="passage-list">{ordered.map((p) => <article id={`passage-${p.pid}`} key={`${runId}-${p.pid}`} data-pid={p.pid} className={`passage ${cited.includes(p.pid) ? 'cited' : ''} ${selectedPassage === p.pid ? 'selected-passage' : ''}`}>
@@ -427,10 +433,10 @@ export default function App() {
         })()}
       </div>}
       {modal === 'history' && <div className="dialog-list">{store.entries.length === 0 && <p className="dialog-empty">No runs yet.</p>}{store.entries.map((e) => { const gone = Boolean(e.space_id) && !store.spaces.some((x) => x.id === e.space_id); return <button key={e.id} disabled={gone} onClick={() => { setSpaceId(e.space_id ?? ALL); setPaperId(e.paper_id); setCurrentId(e.id); setCompare(false); setModal(''); }}><MessageSquare size={16}/><span>{e.id} · {e.question}<small className="run-space">{spaceName(e.space_id, store.spaces)}{gone ? ' · kept in your records and the export' : ''}</small></span><ChevronRight size={15}/></button>; })}</div>}
-      {modal === 'guide' && <div className="guide-content"><h3>1. Choose a paper and ask a question</h3><p>PaperLens finds the 10 paragraphs of the paper that best match your question (BM25 retrieval) and asks a language model to answer only from them.</p><h3>2. Follow the citations</h3><p>Click a paragraph ID to highlight it. Cited paragraphs come first; the others keep their retrieval rank. A citation shows where to look; check whether the paragraph really supports the claim. A red ID was not among the retrieved paragraphs.</p><h3>3. Look at what is missing</h3><p>If the retrieved paragraphs do not contain part of the answer, PaperLens says so. That describes these paragraphs, not the whole paper. In that case the retrieved-passages section starts collapsed; open it to inspect all passages, or click a citation to jump to one.</p><h3>4. Compare and give feedback</h3><p>The no-passages answer comes from the same model with only the title and the question. Feedback is linked to each answer’s run ID. Each question is answered on its own; earlier questions are not sent.</p><h3>5. Upload a scientific paper</h3><p>In a subject space you can upload one text-based scientific-paper PDF. PaperLens extracts its text into numbered passages (with page numbers) and answers in the same way, from 10 retrieved passages. Extraction can damage formulas, symbols and tables, and answers about uploaded papers have not been evaluated, so check them against the passages and the paper.</p><h3>6. See a passage in your PDF</h3><p>For an uploaded paper, choose “Show in the original PDF” under a retrieved passage. PaperLens opens that page of your own PDF, kept in this browser, and highlights the passage where it can find it. Tables, formulas and figure text are often not highlighted, because extraction changes them; the right page still opens.</p></div>}
+      {modal === 'guide' && <div className="guide-content"><h3>1. Choose a paper and ask a question</h3><p>PaperLens finds the 10 paragraphs of the paper that best match your question (BM25 retrieval) and asks a language model to answer only from them.</p><h3>2. Follow the citations</h3><p>Click a paragraph ID to highlight it. Cited paragraphs come first; the others keep their retrieval rank. A citation shows where to look; check whether the paragraph really supports the claim. A red ID was not among the retrieved paragraphs.</p><h3>3. Look at what is missing</h3><p>If the retrieved paragraphs do not contain part of the answer, PaperLens says so. That describes these paragraphs, not the whole paper. In that case the retrieved-passages section starts collapsed; open it to inspect all passages, or click a citation to jump to one.</p><h3>4. Compare and give feedback</h3><p>The no-passages answer comes from the same model with only the title and the question. Feedback is linked to each answer’s run ID. Each question is answered on its own; earlier questions are not sent.</p><h3>5. Upload a scientific paper</h3><p>In a subject space you can upload one text-based scientific-paper PDF. PaperLens extracts its text into numbered passages (with page numbers) and answers in the same way, from 10 retrieved passages. Extraction can damage formulas, symbols and tables, and answers about uploaded papers have not been evaluated, so check them against the passages and the paper.</p><h3>6. See a passage in your PDF</h3><p>For an uploaded paper, choose “Show in the original PDF” under a retrieved passage. PaperLens opens that page of your own PDF, kept in this browser, and highlights the passage where it can find it. Tables, formulas and figure text are often not highlighted, because extraction changes them; the right page still opens. A highlight shows where a passage is, not that it supports the answer. When the answer reports missing information, or does not clearly say that nothing is missing, the PDF view is off for that answer; the passages stay available as text.</p></div>}
       {modal === 'privacy' && <div className="guide-content"><p>{info?.notice}</p>{info?.upload_notice && <><h3>Uploaded papers</h3><p>{info.upload_notice}</p></>}<p>The access code limits the app to invited testers, so the free model allowance is not used up by others.</p></div>}
       {modal === 'settings' && <div className="settings-list"><div><span>Model</span><strong>{info?.model}</strong></div><div><span>Retrieved passages</span><strong>{info?.k}</strong></div><div><span>Version</span><strong>pipeline {info?.pipeline}, {info?.app}</strong></div><div><span>Pipeline files verified</span><strong>{info?.verified ? 'Yes' : 'No'}</strong></div><div><span>Records in this browser</span><strong>{store.entries.length} questions, {store.feedback.length} feedback, {store.spaces.length} spaces, {store.uploads.length} uploaded papers</strong></div>
-        <button className="primary-button" onClick={() => exportStore(store, info?.app ?? 'app v1.6')}><Download size={15}/>Export records (JSON)</button>
+        <button className="primary-button" onClick={() => exportStore(store, info?.app ?? 'app v1.7')}><Download size={15}/>Export records (JSON)</button>
         <p>The researcher exports these records after each session; the server does not keep them.</p>
         <button className="subtle-button" onClick={() => { setCode(''); writeCode(''); setModal(''); }}>Sign out (forget the access code)</button></div>}
       {modal === 'run' && rag && <div className="settings-list"><div><span>Mode</span><strong>RAG{entry?.baseline ? ' + no-passages comparison' : ''}</strong></div><div><span>Version</span><strong>pipeline {rag.pipeline}, {rag.app}</strong></div><div><span>Finish</span><strong>{rag.finish_reason}</strong></div><div><span>Tokens (prompt / completion)</span><strong>{String(rag.usage?.prompt_tokens ?? '–')} / {String(rag.usage?.completion_tokens ?? '–')}</strong></div>

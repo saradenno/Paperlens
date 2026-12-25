@@ -65,6 +65,24 @@ export function collapsedByDefault(status: MissingStatus): boolean {
   return status === 'stated';
 }
 
+/** App v1.7: the original-PDF view is offered only when the answer clearly says that nothing
+ *  is missing. When the answer reports missing information, when the "What's missing" line is
+ *  absent ('omitted') or when it is contradictory or unclear (for example "Nothing, but …"),
+ *  the PDF button and highlighting are off, so passages are not shown in the PDF as though they
+ *  support the answer. An omitted line is never read as "nothing is missing". Interface only:
+ *  retrieval, model inputs and extraction B are unchanged. */
+export function pdfViewAllowed(status: MissingStatus, text: string | null): boolean {
+  if (status !== 'nothing') return false;
+  const t = (text ?? '').toLowerCase().replace(/[*_`"'‘’“”]/g, '').replace(/\s+/g, ' ').trim().replace(/[.!]+$/, '').trim();
+  const m = /^nothing(?:\s*[-–—:,.;]\s*|\s+|$)(.*)$/.exec(t);
+  if (!m) return false;
+  // what may follow "Nothing": only phrases that confirm the passages answer the question (the v1
+  // format is "Nothing - the passages answer the question."); anything else counts as unclear
+  return CONFIRMS_NOTHING.test(m[1].trim());
+}
+
+const CONFIRMS_NOTHING = /^(?:|(?:is )?missing(?: from (?:the|these) (?:retrieved )?passages)?|(?:the|these) (?:retrieved )?passages (?:fully |fully and directly |directly )?answer (?:the|this) question|(?:the )?question (?:is )?(?:fully )?answered(?: fully)?|(?:the|these) (?:retrieved )?passages contain all (?:the )?(?:needed |required )?information)$/;
+
 export function passagesToggleLabel(count: number, open: boolean): string {
   if (open) return 'Hide the retrieved passages';
   return `View the ${count} retrieved passage${count === 1 ? '' : 's'}`;
