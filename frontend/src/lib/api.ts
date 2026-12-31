@@ -3,7 +3,7 @@ import type { MissingStatus, Passage } from './answer';
 
 export type Paper = { paper_id: string; title: string; article_only: boolean; n_paragraphs: number; uploaded?: boolean; pages?: number };
 export type Info = { notice: string; upload_notice?: string; upload_limits?: { max_mb: number; max_pages: number }; k: number; model: string; app: string; pipeline: string; verified: boolean };
-export type UploadResult = { title: string; extraction_version: string; pages: number; passages: { pid: number; page: number | null; pages: number[]; text: string }[] };
+export type UploadResult = { title: string; extraction_version: string; pages: number; first_page?: number; passages: { pid: number; page: number | null; pages: number[]; text: string }[] };
 export type RunRecord = {
   run_id: string; saved_utc: string; app: string; pipeline: string; pipeline_verified: boolean;
   settings: Record<string, unknown>; paper_id: string; title: string; question: string; mode: 'rag' | 'baseline';
@@ -23,8 +23,11 @@ export type JobStatus = {
 };
 
 export class ApiError extends Error {
-  constructor(public status: number, message: string) { super(message); }
+  /** kind (app v1.8, uploads): "type", "broken", "scan", "too_long", "too_large", "lost" (no connection) or "other". */
+  constructor(public status: number, message: string, public kind = 'other') { super(message); }
 }
+
+export type UploadHandle = { promise: Promise<UploadResult>; abort: () => void };
 
 async function call<T>(path: string, code: string, body?: unknown): Promise<T> {
   let res: Response;
@@ -66,17 +69,28 @@ export const api = {
     if (status.state === 'error') throw new ApiError(status.error?.status ?? 500, status.error?.message ?? 'Your question could not be answered.');
     return status.result as RunRecord;
   },
-  /** Sends one PDF to be extracted in memory; nothing is stored on the server. */
-  upload: async (code: string, file: File): Promise<UploadResult> => {
-    let res: Response;
-    try {
-      res = await fetch('/api/upload', { method: 'POST', headers: { 'Content-Type': 'application/pdf', 'X-Access-Code': code }, body: file });
-    } catch {
-      throw new ApiError(0, 'The server could not be reached. If it was asleep, it can take about a minute to wake up; please try again.');
-    }
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new ApiError(res.status, (data as { error?: string }).error ?? `The server answered with status ${res.status}.`);
-    return data as UploadResult;
+  /** Sends one PDF to be extracted in memory; nothing is stored on the server. onSent is called
+   *  once the whole file has reached the server (app v1.8: the loading screen follows this real
+   *  step). firstPage reads a 40-page window of a longer PDF. The upload can be cancelled. */
+  upload: (code: string, file: Blob, opts: { firstPage?: number; onSent?: () => void } = {}): UploadHandle => {
+    const xhr = new XMLHttpRequest();
+    const promise = new Promise<UploadResult>((resolve, reject) => {
+      xhr.open('POST', `/api/upload${opts.firstPage ? `?first_page=${opts.firstPage}` : ''}`);
+      xhr.setRequestHeader('Content-Type', 'application/pdf');
+      xhr.setRequestHeader('X-Access-Code', code);
+      xhr.upload.onload = () => opts.onSent?.();
+      xhr.onerror = () => reject(new ApiError(0, 'The connection dropped while sending your PDF.', 'lost'));
+      xhr.ontimeout = xhr.onerror;
+      xhr.onabort = () => reject(new ApiError(-1, 'The upload was cancelled.', 'cancelled'));
+      xhr.onload = () => {
+        let data: { error?: string; kind?: string } = {};
+        try { data = JSON.parse(xhr.responseText); } catch { /* not JSON */ }
+        if (xhr.status >= 200 && xhr.status < 300) resolve(data as unknown as UploadResult);
+        else reject(new ApiError(xhr.status, data.error ?? `The server answered with status ${xhr.status}.`, data.kind ?? (xhr.status === 413 ? 'too_large' : 'other')));
+      };
+      xhr.send(file);
+    });
+    return { promise, abort: () => xhr.abort() };
   },
   feedback: (code: string, run_id: string, rating: 'helpful' | 'problem', category: string | null, comment: string | null) =>
     call<FeedbackRecord>('/api/feedback', code, { run_id, rating, category, comment }),

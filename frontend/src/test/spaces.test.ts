@@ -28,7 +28,7 @@ describe('subject spaces', () => {
     expect(entriesIn(entries, 's1', 'a').map((e) => e.id)).toEqual(['2']);
   });
   it('names deleted spaces', () => {
-    expect(spaceName(undefined, [])).toBe('All PeerQA papers');
+    expect(spaceName(undefined, [])).toBe('All research papers');
     expect(spaceName('gone', [])).toBe('Deleted space');
   });
 });

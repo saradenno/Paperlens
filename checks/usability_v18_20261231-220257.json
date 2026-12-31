@@ -1,0 +1,295 @@
+{
+ "app": "app v1.8",
+ "run": "20261231-220257",
+ "replaced_model_calls": 5,
+ "real_model_calls": 0,
+ "passed": 57,
+ "total": 57,
+ "checks": [
+  {
+   "check": "8: no paper is chosen at the start",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "8: the question box waits for a paper",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "8: the search finds one paper",
+   "pass": true,
+   "detail": "1"
+  },
+  {
+   "check": "10: title shown with the paper\u2019s own capitals",
+   "pass": true,
+   "detail": "A Human Evaluation of AMR-to-English Generation Systems"
+  },
+  {
+   "check": "10: paragraph count with an explanation",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "6: \"Papers in this space\" is a clear button",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "7: the closest matching sentence is marked in the cited passage",
+   "pass": true,
+   "detail": "1"
+  },
+  {
+   "check": "7: it is labelled as automatic",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "10: technical details are folded away",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "10: a line says what PaperLens can and cannot know",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "2: a PeerQA passage says it has no PDF",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "1: no banner or note when nothing is missing",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "12: \"Add note\" opens a note in the margin",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "12: the note is a flag on the paper\u2019s edge",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "12: selecting words offers Useful, Doubt and Idea",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "12: the selected words are underlined as a Doubt note",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "12: two notes in the margin, two flags",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "12: a thread links a note to its words (wide screen)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "12: a note about the whole paper",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "9: the four new problems are offered",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "9: two problems saved",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "9: the server records both categories",
+   "pass": true,
+   "detail": "wrong,overstated"
+  },
+  {
+   "check": "1: an amber banner above the answer",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "1: the banner shows the sections that were checked",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "1: the passages stay open, labelled as checked",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "1: \"Rephrase question\" puts the question back to edit",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "1: a calm grey note when the model leaves the line out",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "12: My notes groups notes per paper with a big edge",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "12: the Markdown export has the title and paragraph IDs",
+   "pass": true,
+   "detail": "# A Human Evaluation of AMR-to-English Generation Systems\n\n- **P38** (doubt): (no text)\n  > to exclude AMRs whose\n- **P7"
+  },
+  {
+   "check": "12: the Doubt filter",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "12: search in notes",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "12: Copy Markdown",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "12: delete with undo",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "12: undo brings the note back",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "3: the spaces page offers upload at the top, no space needed",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "4: the loading screen shows the lens reading the paper",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "4: the edge is full of the real paragraphs",
+   "pass": true,
+   "detail": "All 140 paragraphs are searchable"
+  },
+  {
+   "check": "4: the question is waiting",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "3: the paper went into a new space \"My papers\"",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "4: the waiting question is in the question box",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "2: every passage offers the original PDF",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "2: no context label when nothing is missing",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "2: the PDF is still offered when information is missing",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "2: each passage is labelled \"shown for context\"",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "2: the reader is labelled \"shown for context\"",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "11: the PDF stays on the same page after adding a note",
+   "pass": true,
+   "detail": "5 -> 6 -> 6"
+  },
+  {
+   "check": "5: a long PDF gets a choice of pages",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "5: the chosen pages were read",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "5: the paper says which pages were read",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "5: a scan gets its own explanation",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "5: a damaged file gets its own explanation",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "4: a small pill shows the upload while you work",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "4: a message says when the paper is ready",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "6: tabs for papers and notes in this space",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "6: \"Add another paper\" is a clear button",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "6: renaming a space",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "no errors in the page",
+   "pass": true,
+   "detail": ""
+  }
+ ]
+}
