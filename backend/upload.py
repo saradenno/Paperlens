@@ -59,7 +59,11 @@ GLYPH_CODE = re.compile(r"\(cid:\d+\)")
 
 
 class ExtractionError(Exception):
-    pass
+    """kind (app v1.8) lets the interface explain the problem: "type", "broken", "scan", "too_long",
+    "too_large" or "other". The message is unchanged."""
+    def __init__(self, message, kind="other"):
+        super().__init__(message)
+        self.kind = kind
 
 
 def _clean(text):
@@ -71,7 +75,9 @@ def _clean(text):
     return re.sub(r"[ \t]{2,}", " ", text).strip()
 
 
-def _page_blocks(pdf_bytes):
+def _page_blocks(pdf_bytes, first_page=None, count=MAX_PAGES):
+    """first_page (app v1.8): read only pages first_page .. first_page + MAX_PAGES - 1 of a longer
+    PDF. None (the default) keeps the original behaviour: a PDF of more than MAX_PAGES is refused."""
     from pdfminer.high_level import extract_pages
     from pdfminer.layout import LAParams, LTFigure, LTTextContainer
 
@@ -86,9 +92,11 @@ def _page_blocks(pdf_bytes):
 
     try:
         pages = []
-        for i, layout in enumerate(extract_pages(io.BytesIO(pdf_bytes), laparams=LAParams(all_texts=True))):
+        window = None if first_page is None else range(first_page - 1, first_page - 1 + count)
+        for i, layout in enumerate(extract_pages(io.BytesIO(pdf_bytes), laparams=LAParams(all_texts=True),
+                                                 page_numbers=window)):
             if i >= MAX_PAGES:
-                raise ExtractionError(f"PaperLens reads PDFs of at most {MAX_PAGES} pages.")
+                raise ExtractionError(f"PaperLens reads PDFs of at most {MAX_PAGES} pages.", "too_long")
             blocks = [{"text": el.get_text(), "y0": el.y0, "y1": el.y1, "bold": _bold_share(el),
                        "size": _font_size(el), "height": layout.height}
                       for el in text_boxes(layout)]
@@ -97,7 +105,7 @@ def _page_blocks(pdf_bytes):
     except ExtractionError:
         raise
     except Exception as e:  # pdfminer raises many kinds of errors on damaged files
-        raise ExtractionError("This file could not be read as a PDF.") from e
+        raise ExtractionError("This file could not be read as a PDF.", "broken") from e
 
 
 def _bold_share(box):
@@ -256,18 +264,21 @@ def _split_long(text):
     return parts
 
 
-def extract_paragraphs(pdf_bytes, version=EXTRACTION_VERSION):
+def extract_paragraphs(pdf_bytes, version=EXTRACTION_VERSION, first_page=None):
     """Returns (title, paragraphs, report). paragraphs: OrderedDict int -> {type, heading, text},
-    the same shape as rag_core.load_paper, so the unchanged BM25Retriever and prompts apply."""
+    the same shape as rag_core.load_paper, so the unchanged BM25Retriever and prompts apply.
+    first_page (app v1.8): for a PDF longer than MAX_PAGES, the first of the MAX_PAGES pages to read;
+    page numbers stay those of the original PDF. None reads the whole PDF exactly as before."""
     if not pdf_bytes or len(pdf_bytes) > MAX_BYTES:
-        raise ExtractionError(f"Please upload a PDF of at most {MAX_BYTES // (1024 * 1024)} MB.")
+        raise ExtractionError(f"Please upload a PDF of at most {MAX_BYTES // (1024 * 1024)} MB.", "too_large")
     if not pdf_bytes[:1024].lstrip().startswith(b"%PDF"):
-        raise ExtractionError("This file is not a PDF.")
-    pages = _page_blocks(pdf_bytes)
+        raise ExtractionError("This file is not a PDF.", "type")
+    start = 1 if first_page is None else first_page
+    pages = _page_blocks(pdf_bytes, first_page)
     repeated = _repeated_band_lines(pages)
     removed = Counter()
     blocks = []
-    for page_no, page in enumerate(pages, 1):
+    for page_no, page in enumerate(pages, start):
         for b in page:
             lines = [ln for ln in b["text"].splitlines() if ln.strip()]
             kept = []
@@ -283,8 +294,13 @@ def extract_paragraphs(pdf_bytes, version=EXTRACTION_VERSION):
                 blocks.append({"page": page_no, "raw": "\n".join(kept), "bold": b["bold"], "size": b["size"]})
     if sum(len(b["raw"]) for b in blocks) < MIN_TEXT_CHARS:
         raise ExtractionError("PaperLens found almost no text in this PDF. It reads text-based PDFs only; "
-                              "scanned pages are not supported.")
-    title = _title(pdf_bytes, blocks)
+                              "scanned pages are not supported.", "scan")
+    if start > 1:
+        # a page window that leaves out page 1: the title is still taken from page 1 (read on its own)
+        page1 = [{"page": 1, "raw": b["text"].strip(), "size": b["size"]} for b in _page_blocks(pdf_bytes, 1, count=1)[0]]
+        title = _title(pdf_bytes, page1 or blocks, 1 if page1 else start)
+    else:
+        title = _title(pdf_bytes, blocks, start)
     merged, heading = [], None
     for b in blocks:
         text = _clean(b["raw"])
@@ -343,6 +359,8 @@ def extract_paragraphs(pdf_bytes, version=EXTRACTION_VERSION):
               "removed": dict(removed),
               "passages_with_undecoded_glyph_codes": sum(bool(p["flags"]) for p in paragraphs.values()),
               "median_chars": statistics.median(lengths) if lengths else 0, "max_chars": max(lengths, default=0)}
+    if first_page is not None:
+        report["first_page"] = first_page
     return title, paragraphs, report
 
 
@@ -352,9 +370,10 @@ def _join(target, cur):
     target["pages"] += [p for p in cur["pages"] if p not in target["pages"]]
 
 
-def _title(pdf_bytes, blocks):
-    """The metadata title if its words are on page 1; otherwise the largest text on page 1."""
-    first = [b for b in blocks if b["page"] == 1]
+def _title(pdf_bytes, blocks, first_page=1):
+    """The metadata title if its words are on page 1; otherwise the largest text on page 1.
+    For a page window (app v1.8), the first page read takes the place of page 1."""
+    first = [b for b in blocks if b["page"] == first_page]
     page1 = _norm_b(" ".join(b["raw"] for b in first))
     meta = _metadata_title(pdf_bytes)
     if (meta and 10 <= len(meta) <= 300 and _norm_b(meta) in page1

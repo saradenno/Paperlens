@@ -80,7 +80,7 @@ class AskIn(BaseModel):
 class FeedbackIn(BaseModel):
     run_id: str = Field(max_length=64)
     rating: str
-    category: str | None = None
+    category: str | None = Field(default=None, max_length=200)
     comment: str | None = Field(default=None, max_length=2000)
 
 
@@ -117,28 +117,32 @@ def ask(body: AskIn, x_access_code: str | None = Header(default=None)):
 
 
 @app.post("/api/upload")
-async def upload_pdf(request: Request, x_access_code: str | None = Header(default=None)):
+async def upload_pdf(request: Request, first_page: int | None = None, x_access_code: str | None = Header(default=None)):
     """Extracts one PDF (sent as the raw request body) in memory with upload extraction
     version B and returns the title and numbered passages. The PDF is not written to disk and
-    its text is not logged; only counts are logged."""
+    its text is not logged; only counts are logged. first_page (app v1.8): for a PDF longer than
+    the page limit, the first of the pages to read (the user chooses them in the browser)."""
     _check_code(x_access_code)
+    if first_page is not None and first_page < 1:
+        raise service.AppError(422, "The first page to read must be 1 or higher.", {"kind": "other"})
     length = int(request.headers.get("content-length") or 0)
     if length > upload_extraction.MAX_BYTES:
-        raise service.AppError(413, f"This PDF is larger than {upload_extraction.MAX_BYTES // (1024 * 1024)} MB.")
+        raise service.AppError(413, f"This PDF is larger than {upload_extraction.MAX_BYTES // (1024 * 1024)} MB.", {"kind": "too_large"})
     data = await request.body()
     try:
-        title, paragraphs, report = upload_extraction.extract_paragraphs(data)
+        title, paragraphs, report = upload_extraction.extract_paragraphs(data, first_page=first_page)
     except upload_extraction.ExtractionError as e:
-        service._log({"event": "upload", "ok": False, "bytes": len(data)})
-        raise service.AppError(422, str(e))
+        service._log({"event": "upload", "ok": False, "bytes": len(data), "kind": e.kind})
+        raise service.AppError(422, str(e), {"kind": e.kind})
     except Exception:
         service._log({"event": "upload", "ok": False, "bytes": len(data), "kind": "unexpected"})
-        raise service.AppError(422, "PaperLens could not read this PDF. Please try another file.")
+        raise service.AppError(422, "PaperLens could not read this PDF. Please try another file.", {"kind": "other"})
     finally:
         del data
     service._log({"event": "upload", "ok": True, "pages": report["pages"], "passages": report["paragraphs"],
-                  "extraction_version": report["extraction_version"]})
+                  "extraction_version": report["extraction_version"], "first_page": first_page})
     return {"title": title, "extraction_version": report["extraction_version"], "pages": report["pages"],
+            "first_page": first_page or 1,
             "passages": [{"pid": pid, "page": p["page"], "pages": p["pages"], "text": p["text"]}
                          for pid, p in paragraphs.items()]}
 

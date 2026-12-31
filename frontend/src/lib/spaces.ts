@@ -38,7 +38,15 @@ export function removePaper(spaces: Space[], spaceId: string, paperId: string): 
   return spaces.map((s) => (s.id === spaceId ? { ...s, paper_ids: s.paper_ids.filter((id) => id !== paperId) } : s));
 }
 
+export function renameSpace(spaces: Space[], spaceId: string, name: string): Space[] {
+  const n = name.trim().slice(0, MAX_NAME);
+  return n ? spaces.map((s) => (s.id === spaceId ? { ...s, name: n } : s)) : spaces;
+}
+
+/** App v1.8: the space for uploads when the reader has none of their own yet. */
+export const DEFAULT_SPACE_NAME = 'My papers';
+
 export function spaceName(spaceId: string | undefined, spaces: Space[]): string {
-  if (!spaceId) return 'All PeerQA papers';
+  if (!spaceId) return 'All research papers';
   return spaces.find((s) => s.id === spaceId)?.name ?? 'Deleted space';
 }

@@ -2,19 +2,23 @@
 // PDF the user uploaded, with the passage highlighted where it can be found. The PDF comes from
 // this browser (IndexedDB); nothing is sent to the server. Loaded lazily with PDF.js.
 import { useEffect, useRef, useState } from 'react';
-import { AlertTriangle, ArrowLeft, ChevronLeft, ChevronRight, FileText, Loader2, Minus, Plus, Upload } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ChevronLeft, ChevronRight, FileText, Loader2, Minus, Plus, StickyNote, Upload } from 'lucide-react';
 import * as pdfjs from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { acceptable, itemRects, locate, type TextItem } from '@/lib/pdfLocate';
 import { fingerprint, loadPdf, savePdf } from '@/lib/pdfStore';
+import { KINDS, type NoteKind } from '@/lib/notes';
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 
 export type ReaderPassage = { pid: string; pages: number[]; text: string };
-type Props = { paperId: string; title: string; filename: string; pdfSha?: string; pageCount: number; passage: ReaderPassage; onClose: () => void };
+// app v1.8: context marks a passage shown although the answer reports (or does not rule out)
+// missing information; onAddNote adds a note to this passage without leaving the page.
+type Props = { paperId: string; title: string; filename: string; pdfSha?: string; pageCount: number; passage: ReaderPassage; onClose: () => void;
+  context?: boolean; onAddNote?: (text: string, kind: NoteKind) => void };
 type Highlight = { state: 'searching' | 'found' | 'not-found'; rects: { left: number; top: number; width: number; height: number }[] };
 
-export default function PdfReader({ paperId, title, filename, pdfSha, pageCount, passage, onClose }: Props) {
+export default function PdfReader({ paperId, title, filename, pdfSha, pageCount, passage, onClose, context, onAddNote }: Props) {
   const [doc, setDoc] = useState<pdfjs.PDFDocumentProxy | null>(null);
   const [missing, setMissing] = useState(false);
   const [loadError, setLoadError] = useState('');
@@ -22,8 +26,14 @@ export default function PdfReader({ paperId, title, filename, pdfSha, pageCount,
   const [page, setPage] = useState(first);
   const [zoom, setZoom] = useState(1);
   const fileInput = useRef<HTMLInputElement>(null);
+  const [noting, setNoting] = useState(false);
+  const [noteText, setNoteText] = useState('');
+  const [noteKind, setNoteKind] = useState<NoteKind>('useful');
+  const passageKey = `${passage.pid}|${passage.pages.join(',')}`;
 
-  useEffect(() => { setPage(passage.pages[0] ?? 1); }, [passage]);
+  // app v1.8: only a different passage moves the reader; a re-render (for example when a dialog
+  // opens or a note is saved) keeps the page the reader is on
+  useEffect(() => { setPage(passage.pages[0] ?? 1); setNoting(false); }, [passageKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function openData(data: ArrayBuffer) {
     try {
@@ -52,7 +62,16 @@ export default function PdfReader({ paperId, title, filename, pdfSha, pageCount,
 
   const onPassagePage = passage.pages.includes(page);
   return <aside className="pdf-reader" aria-label="Original PDF reader" data-testid="pdf-reader">
-    <div className="pdf-reader-header"><button className="pdf-back" onClick={onClose}><ArrowLeft size={17}/>Back to passages</button></div>
+    <div className="pdf-reader-header"><button className="pdf-back" onClick={onClose}><ArrowLeft size={17}/>Back to passages</button>
+      {onAddNote && <button className="outline-button small" type="button" aria-expanded={noting} onClick={() => setNoting(!noting)}><StickyNote size={15}/>Add note</button>}</div>
+    {noting && onAddNote && <form className="pdf-note-form" data-testid="pdf-note-form" onSubmit={(e) => { e.preventDefault(); if (!noteText.trim()) return; onAddNote(noteText.trim(), noteKind); setNoteText(''); setNoting(false); }}>
+      <label htmlFor="pdf-note-text">Add a note to {passage.pid}</label>
+      <textarea id="pdf-note-text" className="slip-text" autoFocus value={noteText} maxLength={2000} onChange={(e) => setNoteText(e.target.value)} placeholder="Write what you think…"/>
+      <div className="slip-kinds" role="group" aria-label="Kind of note">{KINDS.map(([k, label]) => <button key={k} type="button" className={`kind-${k}`} aria-pressed={noteKind === k} onClick={() => setNoteKind(k)}>{label}</button>)}</div>
+      <p>The PDF stays on this page.</p>
+      <div><button className="primary-button" type="submit" disabled={!noteText.trim()}>Save note</button><button className="outline-button" type="button" onClick={() => setNoting(false)}>Cancel</button></div>
+    </form>}
+    {context && <p className="context-label" data-testid="reader-context">Shown for context; this passage may not support an answer.</p>}
     <div className="pdf-document-title"><FileText size={19}/><div><h2>{title}</h2><span>Your uploaded PDF · {filename} · {pageCount} pages</span></div></div>
     {missing && <div className="pdf-missing" data-testid="pdf-missing">
       <p>The original PDF is not in this browser (for example after clearing it, or on another device). Choose the same file again to see this passage in it.</p>
@@ -120,7 +139,7 @@ function PdfPage({ doc, page, zoom, passage, onPassagePage, onReturn }: { doc: p
       setHl({ state: 'found', rects });
     })();
     return () => { cancelled = true; task?.cancel(); };
-  }, [doc, page, width, zoom, passage]);
+  }, [doc, page, width, zoom, passage.pid, passage.text, passage.pages.join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (hl.state === 'found' && mark.current && box.current) {

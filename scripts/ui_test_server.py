@@ -3,7 +3,7 @@ replaced by canned replies, so no model request is made and no API key is needed
 Every replaced call adds one line to /tmp/pl_calls.txt (tag, start, end), so a test can count model
 requests and see whether they overlap. Questions containing RATELIMITTEST, DAILYTEST, BUSYTEST or
 LONGWAITTEST get simulated 429 replies; SLOWTEST takes 4 seconds.
-Run:  python scripts/ui_test_server.py   (then  python scripts/check_passage_display.py)"""
+HIGHLIGHTTEST (app v1.8) answers with words of the first passage. Run:  python scripts/ui_test_server.py   (then  python scripts/check_passage_display.py)"""
 import json, os, sys, time
 os.environ.setdefault("PAPERLENS_ACCESS_CODE", "test123"); os.environ.setdefault("GROQ_API_KEY", "fake")
 os.environ["PAPERLENS_LOG"] = "/tmp/pl_events.jsonl"
@@ -44,6 +44,12 @@ def fake(key, body, max_attempts=3):
         import re as _re
         pids = _re.findall(r"^\[P(\d+)\]", allc, _re.M)
         txt = f"Answer: Part of this is answered [P{pids[2]}].\nWhat's missing: The retrieved passages do not give the exact numbers."
+    elif "HIGHLIGHTTEST" in allc:
+        # app v1.8 check: a claim that repeats words of the first passage, for the sentence highlight
+        import re as _re
+        m = _re.search(r"^\[P(\d+)\] (.+)$", allc, _re.M)
+        words = " ".join(m.group(2).split()[:12]).rstrip(".,;:")
+        txt = f"Answer: {words} [P{m.group(1)}].\nWhat's missing: Nothing - the passages answer the question."
     elif "CONTRATEST" in allc:
         txt = "Answer: A test answer citing [P2].\nWhat's missing: Nothing, but the exact value is not given."
     elif "OMITTEST" in allc:

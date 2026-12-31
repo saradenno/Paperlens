@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@fontsource/dm-sans": "^5.2.5",
+    "@fontsource/shantell-sans": "^5.3.1",
     "@radix-ui/react-dialog": "^1.1.15",
     "@radix-ui/react-select": "^2.2.6",
     "clsx": "^2.1.1",

@@ -31,7 +31,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 PIPELINE_DIR = HERE / "pipeline"
 DATA_DIR = Path(os.environ.get("PAPERLENS_DATA_DIR", HERE / "data")).resolve()
-APP_VERSION = "app v1.7"  # v1.1: passage display; v1.2: shared queue and rate-limit handling; v1.3: subject spaces (interface only); v1.4: one-PDF upload (extraction B); v1.5: larger, more readable text (interface only); v1.6: original-PDF reader for uploaded papers (interface only); v1.7: PDF view only when the answer clearly says nothing is missing (interface only). Pipeline v1 unchanged
+APP_VERSION = "app v1.8"  # v1.1: passage display; v1.2: shared queue and rate-limit handling; v1.3: subject spaces (interface only); v1.4: one-PDF upload (extraction B); v1.5: larger, more readable text (interface only); v1.6: original-PDF reader for uploaded papers (interface only); v1.7: PDF view only when the answer clearly says nothing is missing (interface only); v1.8: usability changes from the user tests and notes per paper (interface, upload page window and feedback categories; retrieval, prompt and extraction B rules unchanged). Pipeline v1 unchanged
 
 # Fingerprints from Config/v1/manifest.json (frozen on 19 December 2026, run 20261219-104355).
 V1_SHA256 = {
@@ -307,11 +307,19 @@ def ask(paper_id, question, mode, on_status=None, run_ref=None, upload=None):
     return record
 
 
+FEEDBACK_CATEGORIES = ("wrong", "not_supported", "missed_information", "paragraph_not_found",
+                       "missing_condition", "wrong_source", "overstated", "no_citation")
+
+
 def feedback(run_id, rating, category=None, comment=None):
     if rating not in ("helpful", "problem"):
         raise AppError(422, "Rating must be 'helpful' or 'problem'.")
-    if category not in (None, "", "wrong", "not_supported", "missed_information", "paragraph_not_found"):
+    # app v1.8: more than one category can be chosen (sent comma-separated), and four were added
+    # after the user tests: missing condition or context, wrong source, overstated, no citation
+    parts = [c.strip() for c in (category or "").split(",") if c.strip()]
+    if any(c not in FEEDBACK_CATEGORIES for c in parts) or len(parts) != len(set(parts)):
         raise AppError(422, "Unknown feedback category.")
+    category = ",".join(parts)
     entry = {"run_id": run_id, "rating": rating, "category": category or None,
              "comment": (comment or "").strip()[:2000] or None,
              "saved_utc": datetime.now(timezone.utc).isoformat(timespec="seconds")}

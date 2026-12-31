@@ -11,7 +11,16 @@ export type UploadedPaper = {
   uploaded_utc: string; passages: UploadedPassage[];
   /** SHA-256 of the uploaded PDF (app v1.6); its copy is kept in this browser's IndexedDB, not in this record. */
   pdf_sha256?: string;
+  /** App v1.8, longer PDFs: the first page read and the PDF's total number of pages ("pages" is the number read). */
+  first_page?: number; pdf_pages?: number;
 };
+
+/** "pages 41 to 80 of 112" for a paper of which only a window was read; '' when the whole PDF was read. */
+export function partRead(u: Pick<UploadedPaper, 'first_page' | 'pages' | 'pdf_pages'>): string {
+  if (!u.pdf_pages || u.pdf_pages <= u.pages) return '';
+  const a = u.first_page ?? 1;
+  return `pages ${a} to ${a + u.pages - 1} of ${u.pdf_pages}`;
+}
 
 export function newUploadId(): string {
   try { return `upload-${crypto.randomUUID().slice(0, 8)}`; } catch { return `upload-${Date.now().toString(36)}`; }
