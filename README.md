@@ -4,7 +4,7 @@
 
 I built PaperLens for my Skills project in the Understanding AI minor at Inholland (2026–2027). It is a research prototype, not a product: I built it to find out where a source-grounded assistant helps and where it stops being reliable. This README is written for Data Science students and practitioners who use AI to read papers.
 
-> **Status.** The hosted demo runs app v1.7 with the frozen answering pipeline v1. This repository also contains app v1.8 (interface changes from my user tests), which is not deployed yet. The hosted demo needs an access code, because it runs on a free model allowance.
+> **Status.** The hosted demo runs app v1.8 (interface changes from my user tests) with the frozen answering pipeline v1. The hosted demo needs an access code, because it runs on a free model allowance.
 
 ## The one example to remember: 22%
 
