@@ -1,6 +1,6 @@
 # PaperLens
 
-**Ask a question about a scientific paper and get an answer you can check.** PaperLens retrieves ten paragraphs of one paper, lets a language model answer only from them, cites the paragraph IDs it used and says what those paragraphs do not contain. Every cited paragraph opens next to the answer and on the paper's own PDF page.
+**Ask a question about a scientific paper and get an answer you can check.** PaperLens retrieves ten paragraphs of one paper, lets a language model answer only from them, cites the paragraph IDs it used and says what those paragraphs do not contain. Every cited paragraph opens next to the answer; for an uploaded paper, it can also be shown on the paper's own PDF page.
 
 I built PaperLens for my Skills project in the Understanding AI minor at Inholland (2026–2027). It is a research prototype, not a product: I built it to find out where a source-grounded assistant helps and where it stops being reliable. This README is written for Data Science students and practitioners who use AI to read papers.
 
@@ -54,9 +54,14 @@ The PeerQA text is **not** stored in this repository; `scripts/fetch_peerqa.py` 
 
 PeerQA: Baumgärtner, T., Briscoe, T., & Gurevych, I. (2025). PeerQA: A scientific question answering dataset from peer reviews. In *Proceedings of NAACL 2025* (pp. 508–544). https://doi.org/10.18653/v1/2025.naacl-long.22. Licence: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). `config/Article-only filter.csv` contains short excerpts of two PeerQA papers and is shared under the same licence.
 
-[TO CHECK BEFORE PUBLISHING: some files in `checks/` contain extracted passages from the papers I used to test uploads. Their licences need to be confirmed, or the files removed from the repository and its history.]
+**Papers used to test uploads.** Some result files in `checks/` contain short passages that PaperLens extracted from the openly available papers I used to test uploading, kept so the checks can be reproduced. All rights in those passages remain with their authors and publishers:
 
-[TO CHOOSE BEFORE PUBLISHING: a licence for my own code.]
+- Manning, E., Wein, S., & Schneider, N. (2020). A human evaluation of AMR-to-English generation systems. *COLING 2020*. https://doi.org/10.18653/v1/2020.coling-main.420
+- Meng, R., Zhao, S., Han, S., He, D., Brusilovsky, P., & Chi, Y. (2017). Deep keyphrase generation. *ACL 2017*. https://doi.org/10.18653/v1/P17-1054
+- Gong, M., Davies, J., Killick, R., Nemeth, C., Liu, S., & Quinton, J. N. (2025). A changepoint approach to automated estimation of soil moisture drydown parameters from time series data. *Scientific Reports, 15*, 42970. https://doi.org/10.1038/s41598-025-27067-w
+- Soric, M., Gracianne, C., Manolescu, I., & Senellart, P. (2025). Benchmarking table extraction from heterogeneous scientific PDF documents. arXiv. https://arxiv.org/abs/2511.16134
+
+**My own code.** I have not chosen a licence yet, so the code is shared for reading and learning; please ask me before reusing it.
 
 ## Running it
 
